@@ -1,6 +1,6 @@
 """Vercel entry of the public PCM demo (R-PUBLIC-001, R-PUBLIC-004, DESIGN-32).
 
-Copied into the build by tools/build_public.py. The mode and the database are fixed here, before PCM loads, so the built
+The Vercel project builds from the repository root and tools/build_public.py copies this file into the checked build. The mode and the database are fixed here, before PCM loads, so the built
 files can only run as the public demo: a setting of the project cannot turn the live parts on.
 """
 import os
