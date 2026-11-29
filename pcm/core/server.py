@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import generator
+from . import deployment, generator
 from ..capacity import capacity
 from ..docs_workspace import docs_workspace
 from ..executive import api
@@ -188,6 +188,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
+        if deployment.is_public():  # the public demo is not indexed until the author says so (R-PUBLIC-001)
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         try:
@@ -197,6 +199,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
+        if deployment.is_public():
+            if deployment.is_live_path(u.path):  # never loaded, so never answered (R-PUBLIC-004)
+                return self.send(404, b'{"error":"not found"}' if u.path.startswith("/api/") else b"not found",
+                                 "application/json" if u.path.startswith("/api/") else "text/plain")
+            if u.path == "/robots.txt":
+                return self.send(200, b"User-agent: *\nDisallow: /\n", "text/plain")
         if u.path.startswith("/api/"):
             try:
                 data = route(u.path, parse_qs(u.query))
@@ -226,9 +234,25 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(200, body, ctype)
 
 
+    def public_gate(self, parts, body) -> dict | None:
+        """Public mode: the checks before any model call. Returns the notice to answer with, or None to go on (R-PUBLIC-003)."""
+        if parts[1] not in ("l2", "noc") or parts[2:] not in (["agent", "ask"], ["agent", "topic"]):
+            return None
+        question = body.get("question") if parts[2:] == ["agent", "ask"] else None
+        if question is not None and not isinstance(question, str):
+            return None  # the panel answers 400 for a body of another shape
+        why = deployment.limits().check(deployment.caller_address(self.headers, self.client_address[0]), question)
+        if why is None:
+            return None
+        if parts[2:] == ["agent", "topic"]:  # no decision: the panel continues the topic, and no model is called
+            return {"continues": None, "by": None, "source": "closed", "reason": why, "notice": deployment.NOTICES[why]}
+        return deployment.notice(why)
+
     def do_POST(self):
         u = urlparse(self.path)
         parts = [p for p in u.path.split("/") if p]
+        if deployment.is_public() and deployment.is_live_path(u.path):
+            return self.send(404, b'{"error":"not found"}', "application/json")
         if parts[:2] not in (["api", "noc"], ["api", "l2"], ["api", "capacity"]):
             return self.send(404, b'{"error":"not found"}', "application/json")
         q = parse_qs(u.query)
@@ -237,6 +261,11 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
             return self.send(400, b'{"error":"bad json"}', "application/json")
+        public = deployment.is_public() and isinstance(body, dict)
+        if public:
+            closed = self.public_gate(parts, body)
+            if closed is not None:
+                return self.send(200, json.dumps(closed).encode(), "application/json")
         if parts[2:] == ["_reset"]:
             noc.STATE.reset()
             l2.STATE.reset()
@@ -265,6 +294,9 @@ class Handler(BaseHTTPRequestHandler):
             code, data = noc_agent_e2_panel.ask(noc.build(now, enable), body)
         else:
             code, data = noc.act(noc.build(now, enable), parts[2:], body)
+        if public and parts[1] in ("l2", "noc") and parts[2:] == ["agent", "ask"] and isinstance(data, dict):
+            deployment.limits().spend(data.get("usage"))  # toward the day's ceiling
+            data = deployment.with_ai_note(data)
         return self.send(code, json.dumps(data).encode(), "application/json")
 
 
@@ -274,6 +306,7 @@ def main():
     ap.add_argument("--host", default="127.0.0.1",
                     help="address to listen on; 127.0.0.1 by default. Use 0.0.0.0 on a lab VM (deploy/README.md): there is no sign-in yet.")
     args = ap.parse_args()
+    deployment.check_start()  # public mode refuses to start with a VCF Operations setting present (R-PUBLIC-004)
     ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
 
 

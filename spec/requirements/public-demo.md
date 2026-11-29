@@ -20,8 +20,8 @@ Milestone: M3.5.
 - And every answer of Agent E2 carries the note that it is written by AI from a knowledge base still being reviewed
 
 Test scenarios:
-- T-PUBLIC-001a (anywhere, page test, to write): open the public demo's address in a fresh browser; every synthetic page of the PCM server opens with the same title; the drop-down holds the six synthetic roles and no live entry; `/live/l2` and `/api/live/l2/` answer 404; the response says noindex; an answer of the fake Agent E2 shows the AI note.
-- T-PUBLIC-001b (anywhere, automated by a check, to write): the public demo's files hold no lab address, no host name of the lab and no secret (the workspace's `tools/lab_addresses.py` and `tools/secret_values.py` pass over them).
+- T-PUBLIC-001a (anywhere, page test [pcm/core/tests/public.page.test.mjs](../../pcm/core/tests/public.page.test.mjs) and unit test [test_public.py](../../pcm/core/tests/test_public.py)): open the public demo's address in a fresh browser; every synthetic page of the PCM server opens with the same title; the drop-down holds the six synthetic roles and no live entry; `/live/l2` and `/api/live/l2/` answer 404; the response says noindex; an answer of the fake Agent E2 shows the AI note.
+- T-PUBLIC-001b (anywhere, automated by [tools/check_public_build.py](../../tools/check_public_build.py), tested with planted breaks in [tools/test_check_public_build.py](../../tools/test_check_public_build.py)): the public demo's files hold no lab address, no host name of the lab and no secret (the workspace's `tools/lab_addresses.py` and `tools/secret_values.py` pass over them).
 
 ### R-PUBLIC-002 The public demo is rebuilt from the PCM specification
 
@@ -36,7 +36,7 @@ Milestone: M3.5.
 - Then the public demo is built from the same pages and data, by one command, with no hand edit
 
 Test scenarios:
-- T-PUBLIC-002a (anywhere, automated by a check, to write): the build of the public demo twice from one commit gives the same files; a page of the PCM server missing from the build fails the check.
+- T-PUBLIC-002a (anywhere, automated by [tools/check_public_build.py](../../tools/check_public_build.py)): the build of the public demo twice from one commit gives the same files; a page of the PCM server missing from the build fails the check.
 
 ### R-PUBLIC-003 Visitors can ask Agent E2 in the public demo, within limits
 
@@ -56,8 +56,8 @@ Milestone: M3.5.
 - And a question's text is kept no longer than isvara.io keeps Ask's, and no visitor identifier is stored
 
 Test scenarios:
-- T-PUBLIC-003a (anywhere, automated by a page test and a fake Agent E2, to write): a question gets an answer; the fake records that it received only synthetic data; the page holds no key.
-- T-PUBLIC-003b (anywhere, automated, to write): more questions than the per-address limit from one address get the limit notice and no model call; with the ceiling reached, the next question gets the notice and no model call; with the switch closed, the question box shows the notice; a fresh deployment starts with the switch closed.
+- T-PUBLIC-003a (anywhere, automated by [the page test](../../pcm/core/tests/public.page.test.mjs) and [test_public.py](../../pcm/core/tests/test_public.py), with a fake Agent E2): a question gets an answer; the fake records that it received only synthetic data; the page holds no key.
+- T-PUBLIC-003b (anywhere, automated by [test_public.py](../../pcm/core/tests/test_public.py) and [the page test](../../pcm/core/tests/public.page.test.mjs)): more questions than the per-address limit from one address get the limit notice and no model call; with the ceiling reached, the next question gets the notice and no model call; with the switch closed, the question box shows the notice; a fresh deployment starts with the switch closed.
 
 ### R-PUBLIC-004 One codebase runs as the lab server or as the public demo
 
@@ -76,6 +76,6 @@ Milestone: M3.5.
 - And no second copy of any page, generator or style exists for the public mode
 
 Test scenarios:
-- T-PUBLIC-004a (anywhere, automated by a unit test, to write): started in public mode, PCM's route list holds no live route; started in lab mode, it holds every route it holds today.
-- T-PUBLIC-004b (anywhere, automated by a unit test, to write): public mode with a VCF Operations setting present exits at start with an error that names the setting.
-- T-PUBLIC-004c (anywhere, page test, to write): in lab mode, every page test of the synthetic demo passes unchanged.
+- T-PUBLIC-004a (anywhere, automated by [test_public.py](../../pcm/core/tests/test_public.py)): started in public mode, PCM's route list holds no live route; started in lab mode, it holds every route it holds today.
+- T-PUBLIC-004b (anywhere, automated by [test_public.py](../../pcm/core/tests/test_public.py)): public mode with a VCF Operations setting present exits at start with an error that names the setting.
+- T-PUBLIC-004c (anywhere, page tests of every workspace, run in [tests.yml](../../.github/workflows/tests.yml)): in lab mode, every page test of the synthetic demo passes unchanged.
