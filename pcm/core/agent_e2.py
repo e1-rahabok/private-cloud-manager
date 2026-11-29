@@ -14,7 +14,6 @@ import re
 import urllib.error
 import urllib.request
 
-from . import deployment
 
 SYSTEM = """You are Agent E2, a team member in the private cloud operations team. You help a Level 1 NOC operator.
 Rules:
@@ -34,6 +33,11 @@ TASKS = {
                   "the corrective action that prevents a repeat, and how the next occurrence will be detected (a check rule, "
                   "an alert, or an SOP for L1). Raw counters are allowed here. Separate what is proven from what is assumed."),
 }
+
+
+def _public() -> bool:
+    """The public deployment mode (deployment.py). Read here from the setting so this file loads on its own, as the contract check loads it."""
+    return (os.environ.get("PCM_DEPLOYMENT_MODE") or "lab").strip().lower() == "public"
 
 
 def _post(endpoint: str, key: str, body: dict, timeout: int = 60) -> dict:
@@ -76,7 +80,7 @@ def draft(detail: dict, task: str, settings: dict, avoided: list) -> dict:
 def draft_facts(facts: dict, task: str, settings: dict, avoided: list, template: str) -> dict:
     """Returns {text, source, model}. source: model, fallback_vocabulary or fallback_unavailable."""
     model = settings["agent_e2.model"]
-    if deployment.is_public():  # the public demo makes no model call of its own: the fixed template is its stored explanation
+    if _public():  # the public demo makes no model call of its own: the fixed template is its stored explanation
         return {"text": template, "source": "fallback_unavailable", "model": model}
     if settings.get("agent_e2.mode") == "mock" or os.environ.get("PCM_AGENT_E2_MODE") == "mock":
         return {"text": "Draft by Agent E2, to review (mock): " + template.split(": ", 1)[-1],
