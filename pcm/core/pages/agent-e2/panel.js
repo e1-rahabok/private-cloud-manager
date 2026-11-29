@@ -27,7 +27,7 @@ const E2Panel = (() => {
   }
   async function health() {
     const h = await H.get('agent/health').catch(() => ({ available: false }));
-    S.up = !!h.available; S.model = h.model || null;
+    S.up = !!h.available; S.model = h.model || null; S.closedNote = h.closed ? (h.notice || 'Questions are closed for now.') : null;
     const t = $('e2top');
     if (t) t.outerHTML = topMark();
     document.body.dataset.e2 = S.up ? 'up' : 'down';
@@ -120,7 +120,7 @@ const E2Panel = (() => {
           ? '<span class="e2del" role="group" aria-label="Delete this conversation?"><span class="e2delq">Delete?</span><button type="button" class="e2delyes" data-e2del="yes">Yes</button><button type="button" class="e2delno" data-e2del="no">No</button></span>'
           : '<button type="button" class="e2delbtn" data-e2del="ask" title="Delete this conversation (the action history keeps its record)">Delete</button>') : ''}
         <button type="button" class="e2close" aria-label="Close Agent E2" title="Close (Esc)">×</button></div>
-      ${S.up === false ? '<p class="why e2down">The Agent E2 service is not available.</p>' : ''}
+      ${S.up === false ? `<p class="why e2down">${esc(S.closedNote || 'The Agent E2 service is not available.')}</p>` : ''}
       <div class="e2body" aria-live="polite">${thread || (H.intro ? `<p class="muted">${esc(H.intro(c))}</p>` : '')}
         ${waitingHere ? `${waitTopic(list)}<div class="e2q">${list.length && list[list.length - 1].label === S.waiting.label ? '' : `<div class="lbl">${esc(S.waiting.label)}</div>`}${esc(S.waiting.q)}</div><div class="e2wait" role="status">${esc(S.waiting.note)} <span data-secs>0</span> s</div>` : ''}${sugg}</div>
       <form class="e2form" id="e2form"><label class="sr" for="e2q">Question for Agent E2</label><textarea id="e2q" rows="2" placeholder="${S.pending ? 'Your reply to Agent E2…' : S.nextNew ? 'Ask about a new topic…' : 'Ask Agent E2…'}">${esc(kept)}</textarea>
@@ -146,7 +146,7 @@ const E2Panel = (() => {
     // Re-checked on every open; only the note changes, so a question being typed is never lost.
     health().then(up => { const b = $('e2'), note = b.querySelector('.e2down');
       if (up && note) note.remove();
-      if (!up && !note) b.querySelector('.e2head').insertAdjacentHTML('afterend', '<p class="why e2down">The Agent E2 service is not available.</p>'); });
+      if (!up && !note) b.querySelector('.e2head').insertAdjacentHTML('afterend', `<p class="why e2down">${esc(S.closedNote || 'The Agent E2 service is not available.')}</p>`); });
   }
   function close() {
     const box = $('e2');

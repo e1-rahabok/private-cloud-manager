@@ -76,9 +76,16 @@ def route(path: str, query: dict):
     return None
 
 
+def agent_health():
+    """The panel's check. The public demo with its questions closed says so, and no service is asked (R-PUBLIC-003)."""
+    if deployment.is_public() and not deployment.limits().questions_open():
+        return {"available": False, "model": None, "closed": True, "notice": deployment.NOTICES["closed"]}
+    return l2_agent_e2_panel.health(generator.load_spec()["settings"])
+
+
 def noc_get(rest, now, enable):
     if rest == ["agent", "health"]:
-        return l2_agent_e2_panel.health(generator.load_spec()["settings"])
+        return agent_health()
     nd = noc.build(now, enable)
     if rest == ["wall"]:
         return noc.wall(nd)
@@ -102,7 +109,7 @@ def l2_get(rest, now, enable, query):
     if window not in l2_inventory_tree.WINDOWS:
         raise ValueError("window must be one of " + ", ".join(l2_inventory_tree.WINDOWS))
     if rest == ["agent", "health"]:
-        return l2_agent_e2_panel.health(generator.load_spec()["settings"])
+        return agent_health()
     if rest == ["tree"]:
         return l2_monitor.tree(now, q("view", "compute"), q("node", "estate"), q("activity", "monitor"), q("pillar", "summary"), window, enable)
     if rest == ["search"]:
