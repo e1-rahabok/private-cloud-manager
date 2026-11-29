@@ -114,7 +114,10 @@ def ask(nd: dict, body: dict) -> tuple[int, dict]:
         if bad:  # asked once more, naming the words (D-098)
             again = (f"{question}\n\n{rule}\nYour last answer used {', '.join(bad)}. Say the same without those words, "
                      "in scores from 0 to 100.")
+            first = out
             out = agent_e2.ask_service(url, again, got["facts"], "l1", turns=turns, history=history, topic_choice=choice)
+            out["usage"] = {k: (first.get("usage") or {}).get(k, 0) + (out.get("usage") or {}).get(k, 0)
+                            for k in ("prompt_tokens", "completion_tokens", "model_calls")}  # both calls cost money
             if out["source"] == "service" and agent_e2.avoided_found(((out.get("lead") or "") + "\n" + (out.get("content") or "")).strip(), avoided):
                 out = {**out, "source": "vocabulary", "content": "", "lead": "", "computed": [], "questions": []}
     target = ctx.get("incident") or ctx.get("cluster") or ctx.get("location") or ctx.get("page") or "noc"

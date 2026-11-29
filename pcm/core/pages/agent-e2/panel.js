@@ -65,13 +65,15 @@ const E2Panel = (() => {
   }
   function answer(a) {
     if (a.error) return `<div class="e2a err"><p class="why">${esc(a.error)}</p></div>`;
-    const foot = `<div class="e2foot">Model: ${esc(a.model || '–')}${a.knowledge_commit ? ` · knowledge ${esc(a.knowledge_commit.slice(0, 7))}` : ''} · asked by ${esc(a.record ? a.record.actor_human : '–')} · recorded in the action history</div>`;
+    const foot = `<div class="e2foot">Model: ${esc(a.model || '–')}${a.knowledge_commit ? ` · knowledge ${esc(a.knowledge_commit.slice(0, 7))}` : ''} · asked by ${esc(a.record ? a.record.actor_human : '–')} · recorded in the action history${a.ai_note ? ` · ${esc(a.ai_note)}` : ''}</div>`;
     if (a.draft) {
       const note = a.source === 'fallback_unavailable' ? '<p class="why">Agent E2 is not available. Showing the fixed template.</p>'
         : a.source === 'fallback_vocabulary' ? '<p class="why">Agent E2 used words not allowed on this screen. Showing the fixed template.</p>' : '';
       return `<div class="e2a" data-draft>${note}<p>${esc(a.text)}</p>${foot}</div>`;
     }
     if (a.source === 'vocabulary') return `<div class="e2a" data-vocabulary><p class="why">Agent E2's answer used words that are not used on this screen. Escalate if you need the detail.</p>${foot}</div>`;
+    // The public demo while its questions are closed or limited: a plain notice, and the stored explanations stay (R-PUBLIC-003).
+    if (a.source === 'closed') return `<div class="e2a" data-closed><p class="why">${esc(a.notice || 'Questions are closed for now.')}</p></div>`;
     if (a.source === 'model_unavailable') return '<div class="e2a" data-model-down><p class="why">Agent E2 is running, but its model cannot be reached.</p></div>';
     if (a.source !== 'service') return '<div class="e2a"><p class="why">The Agent E2 service is not available.</p></div>';
     // D-119: Agent E2's opening, written by its code in plain words, is the first paragraph: no box, no label. One voice.

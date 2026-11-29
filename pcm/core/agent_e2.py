@@ -14,6 +14,8 @@ import re
 import urllib.error
 import urllib.request
 
+from . import deployment
+
 SYSTEM = """You are Agent E2, a team member in the private cloud operations team. You help a Level 1 NOC operator.
 Rules:
 - Use only the facts given. If a fact is missing, say it is not known. Never invent a number, object or event.
@@ -74,6 +76,8 @@ def draft(detail: dict, task: str, settings: dict, avoided: list) -> dict:
 def draft_facts(facts: dict, task: str, settings: dict, avoided: list, template: str) -> dict:
     """Returns {text, source, model}. source: model, fallback_vocabulary or fallback_unavailable."""
     model = settings["agent_e2.model"]
+    if deployment.is_public():  # the public demo makes no model call of its own: the fixed template is its stored explanation
+        return {"text": template, "source": "fallback_unavailable", "model": model}
     if settings.get("agent_e2.mode") == "mock" or os.environ.get("PCM_AGENT_E2_MODE") == "mock":
         return {"text": "Draft by Agent E2, to review (mock): " + template.split(": ", 1)[-1],
                 "source": "model", "model": "mock"}
@@ -122,7 +126,8 @@ def ask_service(url: str, question: str, facts: dict, role: str, timeout: int = 
         out = _post_raw(url.rstrip("/") + "/v1/answer", body, timeout)
         return {"content": out.get("content") or "", "lead": out.get("lead") or "", "questions": out.get("questions", []), "type": out.get("type"),
                 "files_read": out.get("files_read", []), "computed": out.get("computed", []), "topic": out.get("topic"),
-                "model": out.get("model"), "knowledge_commit": out.get("knowledge_commit"), "source": "service"}
+                "model": out.get("model"), "knowledge_commit": out.get("knowledge_commit"), "usage": out.get("usage") or {},
+                "source": "service"}
     except urllib.error.HTTPError as e:
         # The service answered, but its model did not (502): say which part is down (frame.md, Agent E2 panel).
         return {"type": None, "content": "", "questions": [], "files_read": [], "lead": "", "computed": [], "model": None,
@@ -188,7 +193,11 @@ def suggest_service(url: str, facts: dict, timeout: int = 5) -> dict:
 
 
 def _post_raw(url: str, body: dict, timeout: int) -> dict:
-    req = urllib.request.Request(url, data=json.dumps(body, default=str).encode(), headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    secret = os.environ.get("PCM_AGENT_E2_SECRET")  # this caller's secret, when the service asks for one (R-E2-024, R-E2-032)
+    if secret:
+        headers["Authorization"] = f"Bearer {secret}"
+    req = urllib.request.Request(url, data=json.dumps(body, default=str).encode(), headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
