@@ -193,6 +193,14 @@ class ClosedSwitch(Running):
         self.assertEqual((topic["continues"], topic["source"]), (None, "closed"))
         self.assertEqual(self.fake.calls, [])
 
+    def test_PUBLIC_003b_the_panel_check_says_closed_and_asks_no_service(self):  # T-PUBLIC-003b
+        for route in ("l2", "noc"):
+            h = get(f"{self.base}/api/{route}/agent/health")
+            self.assertEqual(h[0], 200)
+            out = json.loads(h[1])
+            self.assertEqual((out["available"], out["closed"], out["notice"]), (False, True, deployment.NOTICES["closed"]), route)
+        self.assertEqual(self.fake.calls, [])
+
     def test_PUBLIC_003b_the_rest_of_the_demo_stays_open_while_questions_are_closed(self):  # T-PUBLIC-003b
         self.assertEqual(get(self.base + "/exec?now=" + NOW)[0], 200)
         self.assertEqual(get(self.base + "/api/noc/wall?now=" + NOW)[0], 200)

@@ -51,6 +51,9 @@ try {
   const p2 = await browser.newPage();
   await p2.goto(`${base(CLOSED_PORT)}/l2?now=${NOW}`);
   await p2.click('#e2top'); await p2.waitForSelector('#e2q');
+  await p2.waitForSelector('#e2 .e2down');
+  const downText = await p2.innerText('#e2 .e2down');
+  check('T-PUBLIC-003b-panel', /open soon/i.test(downText) && !/not available/i.test(downText), downText);
   await p2.fill('#e2q', 'Why is Cluster Performance low in Lyon?'); await p2.press('#e2q', 'Enter');
   await p2.waitForSelector('#e2 [data-closed]', { timeout: 15000 });
   const closedText = await p2.innerText('#e2 [data-closed]');
