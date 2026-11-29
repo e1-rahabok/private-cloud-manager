@@ -36,6 +36,8 @@ class PlantedBreaks(unittest.TestCase):
         shutil.copytree(ROOT / "pcm", self.root / "pcm", ignore=IGNORE)
         shutil.copytree(ROOT / "deploy", self.root / "deploy", ignore=IGNORE)
         shutil.copy(ROOT / "tools/build_public.py", self.root / "tools")
+        for name in ("api", "vercel.json", "requirements.txt"):
+            (shutil.copytree if (ROOT / name).is_dir() else shutil.copy)(ROOT / name, self.root / name)
 
     def check(self, probe=False):
         cmd = [sys.executable, str(ROOT / "tools/check_public_build.py"), "--root", str(self.root), "--workspace", str(WORKSPACE)]
@@ -85,6 +87,20 @@ class PlantedBreaks(unittest.TestCase):
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("PCM_VCFOPS_", out)
+
+    def test_a_vercel_function_that_keeps_live_files_fails(self):  # R-PUBLIC-004
+        f = self.root / "vercel.json"
+        f.write_text(f.read_text().replace(",live*", ""))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("live*", out)
+
+    def test_an_entry_that_does_not_fix_the_mode_fails(self):  # R-PUBLIC-004
+        f = self.root / "api/index.py"
+        f.write_text(f.read_text().replace('os.environ["PCM_DEPLOYMENT_MODE"] = "public"', 'os.environ.setdefault("PCM_DEPLOYMENT_MODE", "public")'))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("api/index.py", out)
 
     def test_a_page_missing_from_the_build_fails(self):  # T-PUBLIC-002a
         sys.path.insert(0, str(ROOT / "tools"))

@@ -1,6 +1,6 @@
 # The public demo's deployment
 
-PCM's synthetic demo on the internet, at an address of its own (R-PUBLIC-001, DESIGN-32). One codebase: this folder holds only what the public mode adds. The pages, the data and Agent E2's panel are PCM's own.
+PCM's synthetic demo on the internet, at an address of its own (R-PUBLIC-001, DESIGN-32). One codebase: the entry [`api/index.py`](../../api/index.py), [`vercel.json`](../../vercel.json) and [`requirements.txt`](../../requirements.txt) in the repository's root are all the public mode adds. They sit in the root because Vercel finds a function there. The pages, the data and Agent E2's panel are PCM's own.
 
 ## Build
 
@@ -9,11 +9,11 @@ python3 tools/build_public.py
 python3 tools/check_public_build.py
 ```
 
-The build is the folder `build/public/`: PCM's `pcm/` folder without its tests, its screenshots and any live file, and the files of this folder. Vercel deploys that folder. The check fails when the build differs between two runs, lacks a page, holds a lab address, a secret, a live file or the live API's address, or answers a route unlike the lab server.
+The build is the folder `build/public/`: PCM's `pcm/` folder without its tests, its screenshots and any live file, and those three files. The Vercel project builds the repository's root, with the same exclusions in `vercel.json` (`excludeFiles`: tests, screenshots, live files), so the deployed function holds the same files. The check fails when the build differs between two runs, lacks a page, holds a lab address, a secret, a live file or the live API's address, or answers a route unlike the lab server.
 
 ## Settings of the Vercel project
 
-Set in the project's environment, never in a file. The entry [`api/index.py`](api/index.py) fixes the mode (`public`) and an empty database, so no setting can turn the live parts on.
+Set in the project's environment, never in a file. The entry fixes the mode (`public`) and an empty database, so no setting can turn the live parts on.
 
 - `PCM_AGENT_E2_URL`: the address of the public Agent E2 service.
 - `PCM_AGENT_E2_SECRET`: the demo's own caller secret, the one the service holds as `AGENT_E2_SECRET_PCM_DEMO` (R-E2-032).

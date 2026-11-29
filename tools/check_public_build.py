@@ -117,6 +117,18 @@ def main() -> int:
                 for name in LIVE_NAMES:
                     if name in text:
                         problems.append(f"{rel} names {name}: the live demo's address or setting is in the build (R-PUBLIC-004)")
+        # the Vercel project deploys the root with vercel.json: it must leave out what the build leaves out
+        try:
+            fn = json.loads((root / "vercel.json").read_text())["functions"]["api/index.py"]
+            excluded = fn.get("excludeFiles", "")
+        except (OSError, KeyError, ValueError):
+            excluded = ""
+        for word in ("tests", "screenshots", "live*"):
+            if word not in excluded:
+                problems.append(f"vercel.json does not exclude {word} from the function (R-PUBLIC-004)")
+        entry = (root / "api/index.py").read_text() if (root / "api/index.py").exists() else ""
+        if 'os.environ["PCM_DEPLOYMENT_MODE"] = "public"' not in entry or "check_start()" not in entry:
+            problems.append("api/index.py does not fix the public mode and check the start (R-PUBLIC-004)")
         # the workspace's checks for lab addresses and secrets, run over the build
         tools = args.workspace / "tools"
         if not (tools / "lab_addresses.py").exists() or not (tools / "secret_values.py").exists():

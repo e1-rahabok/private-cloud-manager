@@ -4,7 +4,7 @@
     python3 tools/build_public.py [--out build/public]
 
 The build is the folder Vercel deploys: PCM's `pcm/` folder (without its tests, screenshots, README and any live file), the entry
-and settings of deploy/public/, and MANIFEST.json, the SHA-256 of every file. The same commit gives the same files.
+and settings in the root (api/index.py, vercel.json, requirements.txt), and MANIFEST.json, the SHA-256 of every file. The same commit gives the same files.
 A file of the live demo (a path with a `live` part, R-LIVE-001) is left out, so the public mode has nothing live to load.
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+ENTRY_FILES = ("api/index.py", "vercel.json", "requirements.txt")
 LEFT_OUT_DIRS = {"tests", "screenshots", "__pycache__"}
 # The live demo's files: a folder named live, or a file whose name starts with live (live.py, live_reader.js, live.html).
 LIVE = re.compile(r"(^|/)live([_.-][^/]*)?(/|$)", re.I)
@@ -35,9 +36,9 @@ def sources(root: Path = ROOT) -> list[tuple[str, Path]]:
         if not f.is_file() or LEFT_OUT_DIRS & set(rel.split("/")) or f.suffix == ".pyc" or f.name == "README.md" or is_live(rel):
             continue
         out.append((rel, f))
-    for f in sorted((root / "deploy/public").rglob("*")):
-        if f.is_file() and "__pycache__" not in f.parts and f.name != "README.md":
-            out.append((f.relative_to(root / "deploy/public").as_posix(), f))
+    for name in ENTRY_FILES:  # the Vercel entry and settings, in the root because Vercel finds a function there
+        if (root / name).is_file():
+            out.append((name, root / name))
     return out
 
 
