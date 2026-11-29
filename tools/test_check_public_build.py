@@ -19,6 +19,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = Path(os.environ.get("WORKSPACE_DIR") or ROOT.parent / "private-cloud-workspace")
+# The planted values are put together here, so this file holds no address and no secret for the checks to find.
+PRIVATE_ADDRESS = ".".join(["192", "168", "7", "20"])
+SECRET_NAME = "api" + "_key"
+SECRET_VALUE = "abcdef" + "123456" + "abcdef"
 IGNORE = shutil.ignore_patterns("screenshots", "__pycache__", "tests", ".git", "build", "var")
 
 
@@ -50,18 +54,18 @@ class PlantedBreaks(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def test_a_lab_address_fails(self):  # T-PUBLIC-001b
-        self.plant("pcm/core/pages/demo/note.txt", "the lab is at 192.168.7.20\n")
+        self.plant("pcm/core/pages/demo/note.txt", f"the lab is at {PRIVATE_ADDRESS}\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("note.txt", out)
-        self.assertNotIn("192.168.7.20", out)  # the value is never printed
+        self.assertNotIn(PRIVATE_ADDRESS, out)  # the value is never printed
 
     def test_a_secret_fails(self):  # T-PUBLIC-001b
-        self.plant("pcm/core/pages/demo/note.txt", 'const api_key = "abcdef123456abcdef";\n')
+        self.plant("pcm/core/pages/demo/note.txt", f"const {SECRET_NAME} = '{SECRET_VALUE}';\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("note.txt", out)
-        self.assertNotIn("abcdef123456", out)
+        self.assertNotIn(SECRET_VALUE, out)
 
     def test_a_live_file_stays_out_of_the_build(self):  # R-PUBLIC-004
         self.plant("pcm/l2/live_reader.py", "X = 1\n")
