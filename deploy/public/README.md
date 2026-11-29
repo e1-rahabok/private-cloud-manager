@@ -15,14 +15,13 @@ The build is the folder `build/public/`: PCM's `pcm/` folder without its tests, 
 
 Set in the project's environment, never in a file. The entry [`api/index.py`](api/index.py) fixes the mode (`public`) and an empty database, so no setting can turn the live parts on.
 
-| Setting | Meaning |
-|---|---|
-| `PCM_AGENT_E2_URL` | Address of the public Agent E2 service |
-| `PCM_AGENT_E2_SECRET` | The demo's own caller secret, the one the service holds as `AGENT_E2_SECRET_PCM_DEMO` (R-E2-032) |
-| `PCM_PUBLIC_QUESTIONS` | `open` opens the questions. Absent or anything else: closed. Starts closed (R-PUBLIC-003) |
-| `PCM_PUBLIC_DAILY_CEILING_USD` | The day's spending at which questions stop. Default 1.65, as isvara.io's Ask |
-| `PCM_PUBLIC_PRICE_IN_PER_M`, `PCM_PUBLIC_PRICE_OUT_PER_M` | The model's price in US dollars per million tokens, in and out, from the gateway's price list. Defaults are high on purpose |
-| `PCM_PUBLIC_SALT` | A random value that keys the per-address counters |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional. A serverless host keeps no memory between calls; with a store, the per-address limits, the day's spending and the switch hold across calls. The key `pcm:public:questions` set to `open` or `closed` closes or opens the questions with no redeploy |
+- `PCM_AGENT_E2_URL`: the address of the public Agent E2 service.
+- `PCM_AGENT_E2_SECRET`: the demo's own caller secret, the one the service holds as `AGENT_E2_SECRET_PCM_DEMO` (R-E2-032).
+- `PCM_PUBLIC_QUESTIONS`: `open` opens the questions. Absent or anything else is closed. It starts closed (R-PUBLIC-003).
+- `PCM_PUBLIC_DAILY_CEILING_USD`: the day's spending at which questions stop. The default is 1.65, as isvara.io's Ask.
+- `PCM_PUBLIC_PRICE_IN_PER_M` and `PCM_PUBLIC_PRICE_OUT_PER_M`: the model's price in US dollars per million tokens, in and out, from the gateway's price list. The defaults are high on purpose.
+- `PCM_PUBLIC_SALT`: a random value that keys the per-address counters.
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: optional. A serverless host keeps no memory between calls. With a store, the per-address limits, the day's spending and the switch hold across calls.
+- The store key `pcm:public:questions`, set to `open` or `closed`, opens or closes the questions with no redeploy.
 
 The project holds no gateway key, no VCF Operations setting and no lab address. Before any question reaches a model, the platform's flood limit and bot check apply (set in the Vercel firewall, no looser than isvara.io's Ask), then PCM's own per-address limit (10 an hour, 30 a day), the free filter on the text and the day's ceiling.
