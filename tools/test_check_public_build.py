@@ -146,3 +146,49 @@ class RunningBuild(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EntryAddressTest(unittest.TestCase):
+    """Vercel rewrites every address to /api/index?__p=<address>; the entry must restore the visitor's address."""
+
+    def test_rewrite_keeps_the_address(self):
+        import json
+        import socket
+        import subprocess
+        import sys
+        import time
+        import urllib.error
+        import urllib.request
+
+        root = Path(__file__).resolve().parents[1]
+        rewrite = json.loads((root / "vercel.json").read_text())["rewrites"][0]
+        self.assertEqual(rewrite["destination"], "/api/index?__p=$1")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        code = (
+            "import sys, importlib.util\n"
+            f"sys.path.insert(0, {str(root)!r})\n"
+            f"sp = importlib.util.spec_from_file_location('idx', {str(root / 'api' / 'index.py')!r})\n"
+            "m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\n"
+            "from http.server import ThreadingHTTPServer\n"
+            f"ThreadingHTTPServer(('127.0.0.1', {port}), m.handler).serve_forever()\n"
+        )
+        proc = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(proc.kill)
+
+        def get(path):
+            for _ in range(60):
+                try:
+                    r = urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=20)
+                    return r.status, r.read()
+                except urllib.error.HTTPError as e:
+                    return e.code, e.read()
+                except OSError:
+                    time.sleep(0.5)
+            self.fail("the entry did not start")
+
+        self.assertEqual(get("/api/index?__p=")[0], 200)  # the home page: the address /
+        self.assertEqual(get("/api/index?__p=exec")[0], 200)
+        self.assertEqual(get("/api/index?__p=live")[0], 404)
+        self.assertEqual(get("/api/index?__p=api/live")[0], 404)

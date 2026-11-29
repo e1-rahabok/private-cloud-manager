@@ -17,8 +17,19 @@ from pcm.core import deployment  # noqa: E402
 deployment.check_start()  # refuses a VCF Operations setting in the project's environment
 
 from http.server import BaseHTTPRequestHandler  # noqa: E402
+from urllib.parse import parse_qsl, urlencode, urlsplit  # noqa: E402
 from pcm.core.server import Handler  # noqa: E402
 
 
 class handler(Handler, BaseHTTPRequestHandler):  # Vercel serves the class named handler
-    pass
+    def parse_request(self):
+        """Vercel's rewrite sends every address here as /api/index?__p=<address>: restore the visitor's address."""
+        ok = super().parse_request()
+        if ok:
+            u = urlsplit(self.path)
+            if u.path == "/api/index":
+                q = parse_qsl(u.query, keep_blank_values=True)
+                real = next((v for k, v in q if k == "__p"), "")
+                rest = urlencode([(k, v) for k, v in q if k != "__p"])
+                self.path = "/" + real.lstrip("/") + ("?" + rest if rest else "")
+        return ok
