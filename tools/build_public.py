@@ -3,7 +3,7 @@
 
     python3 tools/build_public.py [--out build/public]
 
-The build is the folder Vercel deploys: PCM's `pcm/` folder (without its tests, screenshots and any live file), the entry
+The build is the folder Vercel deploys: PCM's `pcm/` folder (without its tests, screenshots, README and any live file), the entry
 and settings of deploy/public/, and MANIFEST.json, the SHA-256 of every file. The same commit gives the same files.
 A file of the live demo (a path with a `live` part, R-LIVE-001) is left out, so the public mode has nothing live to load.
 """
@@ -32,7 +32,7 @@ def sources(root: Path = ROOT) -> list[tuple[str, Path]]:
     out = []
     for f in sorted((root / "pcm").rglob("*")):
         rel = f.relative_to(root).as_posix()
-        if not f.is_file() or LEFT_OUT_DIRS & set(rel.split("/")) or f.suffix == ".pyc" or is_live(rel):
+        if not f.is_file() or LEFT_OUT_DIRS & set(rel.split("/")) or f.suffix == ".pyc" or f.name == "README.md" or is_live(rel):
             continue
         out.append((rel, f))
     for f in sorted((root / "deploy/public").rglob("*")):
