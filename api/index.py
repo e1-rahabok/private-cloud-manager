@@ -16,4 +16,9 @@ from pcm.core import deployment  # noqa: E402
 
 deployment.check_start()  # refuses a VCF Operations setting in the project's environment
 
-from pcm.core.server import Handler as handler  # noqa: E402,F401  (Vercel serves the class named handler)
+from http.server import BaseHTTPRequestHandler  # noqa: E402
+from pcm.core.server import Handler  # noqa: E402
+
+
+class handler(Handler, BaseHTTPRequestHandler):  # Vercel serves the class named handler
+    pass
