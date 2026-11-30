@@ -2448,7 +2448,7 @@ There are 5 pillars of operations. Each pillar is an individual unit of manageme
 
 - Performance management
 
-- Security and Compliance management
+- Security management
 
 - Capacity management
 
@@ -2468,7 +2468,7 @@ The 5 pillars of Operations Management are interdependent. Knowing the relations
 
 I chose a red line as it’s a complex relationship. As Capacity goes down, Performance remains steady. As Capacity drops below 0%, performance suddenly takes a hit.
 
-I put Security and Compliance together outside as it’s typically managed by a different department. Their scope extends beyond the Data Center to areas like physical building security and employee work-from-home solutions.
+I put Security outside, with compliance in its description, as it’s typically managed by a different department. Their scope extends beyond the Data Center to areas like physical building security and employee work-from-home solutions.
 
 Lines with arrow heads means there is impact:
 
