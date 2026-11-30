@@ -121,6 +121,8 @@ Update it with PCM:
 cd /opt/agent-e2 && git pull && systemctl restart agent-e2
 ```
 
+To update both services in one step, run `sudo bash tools/lab/update-services.sh` on the VM: it pulls main in both folders, restarts both services and checks that Agent E2 answers.
+
 ## HTTPS with nginx
 
 - **Design:** TLS ends at nginx, not in PCM. Browser to nginx on port 443 is encrypted. nginx to PCM on `127.0.0.1:8080` is plain HTTP inside the VM.
