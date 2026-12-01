@@ -34,7 +34,7 @@ const server = spawn('python3', ['-m', 'pcm.core.server', '--port', String(PORT)
 for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${PORT}/exec`); break; } catch { await new Promise(r => setTimeout(r, 200)); } }
 const BASE = `http://127.0.0.1:${PORT}`;
 const q = (extra = '') => `?now=${encodeURIComponent(NOW)}${extra}`;
-const reset = () => fetch(`${BASE}/api/noc/_reset`, { method: 'POST', body: '{}' });
+const reset = () => fetch(`${BASE}/api/noc/_reset`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 
 const results = [];
 const check = (id, ok, detail = '') => { results.push({ id, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id}${detail ? ' - ' + detail : ''}`); };
@@ -131,6 +131,10 @@ try {
   const disabled = await limitBtn.isDisabled();
   const why = await page.locator('.why').first().innerText();
   check('NPG-7', disabled && why.includes('Production VM: escalate instead'), why);
+
+  // T-PCMSEC-002b the action history says that PCM has no sign-in and that the name is a claim
+  const claimNote = await page.locator('[data-claim-note]').first().innerText();
+  check('NPG-CLAIM', /no sign-in/.test(claimNote) && /claim/.test(claimNote), claimNote);
 
   // NPG-9 Agent E2 draft on the incident page, from the panel
   await go('/noc/alert/inc-fr-s-02');

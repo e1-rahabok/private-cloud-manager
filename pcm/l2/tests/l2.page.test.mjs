@@ -50,7 +50,7 @@ for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${PORT}/exec`
 const BASE = `http://127.0.0.1:${PORT}`;
 const NQ = `now=${encodeURIComponent(NOW)}`;
 const withNow = p => p + (p.includes('?') ? '&' : '?') + NQ;
-const reset = () => fetch(`${BASE}/api/noc/_reset?${NQ}`, { method: 'POST', body: '{}' });
+const reset = () => fetch(`${BASE}/api/noc/_reset?${NQ}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 const results = [];
 const check = (id, ok, detail = '') => { results.push({ ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id}${detail ? ' - ' + detail : ''}`); };
 const browser = await chromium.launch();

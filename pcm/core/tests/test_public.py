@@ -48,7 +48,7 @@ def get(url, headers=None):
 
 
 def post(url, body, headers=None):
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers or {})
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
             return r.status, json.loads(r.read())
@@ -84,6 +84,63 @@ class Running(unittest.TestCase):
 
 class PublicMode(Running):
     ENV = {"PCM_PUBLIC_QUESTIONS": "open"}
+
+    def test_PCMSEC001_a_cross_site_write_is_refused_and_leaves_no_record(self):  # T-PCMSEC-001a
+        from pcm.core import store
+        url = f"{self.base}/api/noc/_reset"
+        before = len(store.records())
+        host = self.base.split("//")[1]
+        bad = ({"Content-Type": "text/plain"}, {"Content-Type": "application/x-www-form-urlencoded"}, {"Content-Type": ""},
+               {"Content-Type": "application/json", "Origin": "http://evil.example"},
+               {"Content-Type": "application/json", "Origin": "null"},
+               {"Content-Type": "application/json", "Host": "rebind.evil.example"})
+        for headers in bad:
+            req = urllib.request.Request(url, data=b"{}", headers=headers)
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(req, timeout=10)
+            self.assertEqual(e.exception.code, 403, headers)
+        self.assertEqual(len(store.records()), before)
+        code, _ = post(url, {}, {"Origin": "http://" + host})  # the page's own origin still writes
+        self.assertEqual(code, 200)
+
+    def test_PCMSEC001_a_refused_case_write_changes_nothing(self):  # T-PCMSEC-001a
+        from pcm.core import store
+        n = len(store.records())
+        req = urllib.request.Request(f"{self.base}/api/noc/ack?now={NOW}", data=b'{"actor_human":"mallory"}', headers={"Content-Type": "text/plain"})
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(e.exception.code, 403)
+        self.assertEqual(len(store.records()), n)
+
+    def test_PCMSEC001_the_host_list(self):  # T-PCMSEC-001a
+        env = {"PCM_ALLOWED_HOSTS": "pcm.lab.example, localhost"}
+        ok = {"Content-Type": "application/json", "Host": "pcm.lab.example:8080"}
+        self.assertIsNone(server.write_refusal(ok, False, env))
+        self.assertEqual(server.write_refusal({**ok, "Host": "10.20.0.5:8080"}, False, env)[0], 403)  # a list is the whole list
+        self.assertEqual(server.write_refusal({**ok, "Origin": "https://other.example"}, False, env)[0], 403)
+        self.assertIsNone(server.write_refusal({**ok, "Origin": "http://pcm.lab.example:8080"}, False, env))
+        self.assertIsNone(server.write_refusal({"Content-Type": "application/json; charset=utf-8", "Host": "10.20.0.5:8080"}, False, {}))
+        self.assertEqual(server.write_refusal({"Content-Type": "application/json", "Host": "evil.example"}, False, {})[0], 403)
+
+    def test_PCMSEC002_the_record_keeps_the_claimed_name_and_the_client_address(self):  # T-PCMSEC-002a
+        from pcm.core import store
+        code, _ = post(f"{self.base}/api/noc/_reset?now={NOW}", {})
+        self.assertEqual(code, 200)
+        from pcm.noc import noc
+        store.set_client("192.0.2.7")
+        rec = noc.record("ack", "inc-x", "alice", "test", None, None, datetime(2026, 10, 19, tzinfo=timezone.utc))
+        self.assertEqual((rec["actor_human"], rec["client_address"]), ("alice", "192.0.2.7"))
+        stored = store.records()[0]
+        self.assertEqual((stored["actor_human"], stored["client_address"]), ("alice", "192.0.2.7"))
+
+    def test_PCMSEC002_an_older_database_gets_the_column_and_its_records_still_read(self):  # T-PCMSEC-002a
+        import sqlite3
+        from pcm.core import store
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE TABLE action_record (seq INTEGER PRIMARY KEY, at TEXT, action TEXT, target TEXT, incident TEXT, actor_agent TEXT, actor_human TEXT, reason TEXT, before TEXT, after TEXT, expires_at TEXT)")
+        c.execute("INSERT INTO action_record (at, action, target, actor_human) VALUES ('t', 'a', 'x', 'old')")
+        store._ensure_columns(c)
+        self.assertIsNone(c.execute("SELECT client_address FROM action_record").fetchone()[0])
 
     def test_PUBLIC_001a_every_synthetic_page_opens_and_no_live_route_answers(self):  # T-PUBLIC-001a
         for path in SYNTHETIC_PAGES:

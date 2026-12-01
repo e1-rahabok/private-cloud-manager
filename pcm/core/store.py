@@ -32,6 +32,7 @@ def db() -> sqlite3.Connection:
             _conn.row_factory = sqlite3.Row
             _conn.execute("PRAGMA journal_mode=WAL" if p != ":memory:" else "PRAGMA journal_mode=MEMORY")
             _conn.executescript(SCHEMA)
+            _ensure_columns(_conn)
         return _conn
 
 
@@ -56,7 +57,24 @@ def rows(sql: str, args=()) -> list[dict]:
 
 # ---- the action record (append-only)
 
-RECORD_FIELDS = ("at", "action", "target", "incident", "actor_agent", "actor_human", "reason", "before", "after", "expires_at")
+RECORD_FIELDS = ("at", "action", "target", "incident", "actor_agent", "actor_human", "reason", "before", "after", "expires_at",
+                 "client_address")
+_request = threading.local()
+
+
+def set_client(address: str | None) -> None:
+    """The address the current request came from; records written during the request carry it (R-PCMSEC-002)."""
+    _request.client = address
+
+
+def client_address() -> str | None:
+    return getattr(_request, "client", None)
+
+
+def _ensure_columns(conn: sqlite3.Connection) -> None:
+    """Additive: a database written before the client address existed gets the column; its old records keep NULL."""
+    if "client_address" not in {r[1] for r in conn.execute("PRAGMA table_info(action_record)")}:
+        conn.execute("ALTER TABLE action_record ADD COLUMN client_address TEXT")
 
 
 def append_record(rec: dict) -> None:
@@ -74,6 +92,7 @@ def clear_records() -> None:
     with _lock:
         db().executescript("DROP TABLE IF EXISTS action_record;")
         db().executescript(SCHEMA)
+        _ensure_columns(db())
 
 
 # ---- workflow state

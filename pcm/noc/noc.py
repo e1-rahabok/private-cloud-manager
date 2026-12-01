@@ -77,7 +77,8 @@ def record(action, target, actor_human, reason, before, after, now, actor_agent=
     """One action history entry with both identity fields (D-050, D-063)."""
     rec = {"at": now.isoformat(), "action": action, "target": target, "incident": incident,
            "actor_agent": actor_agent, "actor_human": actor_human, "reason": reason,
-           "before": before, "after": after, "expires_at": expires_at.isoformat() if expires_at else None}
+           "before": before, "after": after, "expires_at": expires_at.isoformat() if expires_at else None,
+           "client_address": store.client_address()}
     store.append_record(rec)
     STATE.history.insert(0, rec)
     return rec

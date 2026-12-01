@@ -152,7 +152,7 @@ def index(enable=()) -> dict:
 
 def history(kind: str, oid: str) -> list:
     acts = HISTORY_ACTIONS.get(kind, ())
-    return [{k: r.get(k) for k in ("at", "action", "actor_human", "actor_agent", "reason", "before", "after")}
+    return [{k: r.get(k) for k in ("at", "action", "actor_human", "actor_agent", "client_address", "reason", "before", "after")}
             for r in noc.STATE.history if r["action"] in acts and r["target"] == oid]
 
 
