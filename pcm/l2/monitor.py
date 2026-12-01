@@ -229,7 +229,7 @@ def _kpi(key: str, label: str, better: str, vals: list, times: list, minutes: in
 
 # What a cluster KPI is made of (D-106). Performance: the contention of its VMs, worst VM (Depth) and 90th percentile
 # (Breadth), and the worst host's bad packets. Risk: the worst host's utilization, saturation, reservation, allocation
-# and monster VMs. Names and band ends are the Agent E2 catalog's (knowledge/catalog/thresholds-performance.yaml,
+# and monster VMs. Names and band ends are the Agent E2 catalog's (ai-knowledge/catalog/thresholds-performance.yaml,
 # thresholds-risk.yaml, lines of cluster-performance and cluster-risk). Cluster Risk: the 12 sub-metrics of the catalog;
 # the two memory tiering ones (RISK_TIERED_PARTS) only on a cluster with a tiered host (D-113). Release 1.0: values derived from the KPI's
 # own series, until PCM reads the parts from VCF Operations. A performance part has no band at 5 minutes in the

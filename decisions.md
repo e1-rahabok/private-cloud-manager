@@ -352,7 +352,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 ## D-035 Health as three plain questions
 
 - **Date:** 2026-11-20
-- **Decision:** L1 and the CIO see health as three plain questions, in this order: **Is it up? Is it fast? Is it safe?** They are not shown the split between security and compliance. Source: SP5 framework, https://github.com/e1-rahabok/agent-e2/tree/main/knowledge/sp5-framework
+- **Decision:** L1 and the CIO see health as three plain questions, in this order: **Is it up? Is it fast? Is it safe?** They are not shown the split between security and compliance. Source: SP5 framework, https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge/sp5-framework
 - **Reason:** A system that is down has no security or performance problem. Up is not fast. Fast is not safe. The split between security and compliance helps experts, not L1 or the CIO.
 
 ## D-036 The five NOC wall screens
