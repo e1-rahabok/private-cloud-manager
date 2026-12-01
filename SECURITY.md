@@ -6,8 +6,8 @@ Private Cloud Manager (PCM) is a demonstration web application for private cloud
 
 Do not open a public issue with the details of a vulnerability.
 
-- Use GitHub's private vulnerability reporting: the **Security** tab of this repository, then **Report a vulnerability**.
-- If that button is not shown, open an issue that says only "security contact requested", with no details. The maintainer replies with a private channel.
+- If the **Security** tab of this repository shows **Report a vulnerability**, use it. Private reporting is not switched on yet.
+- Otherwise open an issue that says only "security contact requested", with no details. The maintainer replies with a private channel.
 
 In your report, include:
 
