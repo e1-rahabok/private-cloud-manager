@@ -41,7 +41,7 @@ class FakeService:
 
 def get(url, headers=None):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=10) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=10) as r:  # nosec B310 (test of a local server, an http address built in the test)
             return r.status, r.read(), dict(r.headers)
     except urllib.error.HTTPError as e:
         return e.code, e.read(), dict(e.headers)
@@ -50,7 +50,7 @@ def get(url, headers=None):
 def post(url, body, headers=None):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=10) as r:
+        with urllib.request.urlopen(req, timeout=10) as r:  # nosec B310 (test of a local server, an http address built in the test)
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"{}")
@@ -97,7 +97,7 @@ class PublicMode(Running):
         for headers in bad:
             req = urllib.request.Request(url, data=b"{}", headers=headers)
             with self.assertRaises(urllib.error.HTTPError) as e:
-                urllib.request.urlopen(req, timeout=10)
+                urllib.request.urlopen(req, timeout=10)  # nosec B310 (test of a local server, an http address built in the test)
             self.assertEqual(e.exception.code, 403, headers)
         self.assertEqual(len(store.records()), before)
         code, _ = post(url, {}, {"Origin": "http://" + host})  # the page's own origin still writes
@@ -108,7 +108,7 @@ class PublicMode(Running):
         n = len(store.records())
         req = urllib.request.Request(f"{self.base}/api/noc/ack?now={NOW}", data=b'{"actor_human":"mallory"}', headers={"Content-Type": "text/plain"})
         with self.assertRaises(urllib.error.HTTPError) as e:
-            urllib.request.urlopen(req, timeout=10)
+            urllib.request.urlopen(req, timeout=10)  # nosec B310 (test of a local server, an http address built in the test)
         self.assertEqual(e.exception.code, 403)
         self.assertEqual(len(store.records()), n)
 

@@ -78,13 +78,13 @@ def _ensure_columns(conn: sqlite3.Connection) -> None:
 
 
 def append_record(rec: dict) -> None:
-    execute(f"INSERT INTO action_record ({', '.join(RECORD_FIELDS)}) VALUES ({', '.join('?' * len(RECORD_FIELDS))})",
+    execute(f"INSERT INTO action_record ({', '.join(RECORD_FIELDS)}) VALUES ({', '.join('?' * len(RECORD_FIELDS))})",  # nosec B608 (SQL text is built from constant column names and ? placeholders only; every value is bound)
             [None if rec.get(k) is None else str(rec[k]) for k in RECORD_FIELDS])
 
 
 def records() -> list[dict]:
     """Newest first, as the pages show it."""
-    return rows(f"SELECT {', '.join(RECORD_FIELDS)} FROM action_record ORDER BY seq DESC")
+    return rows(f"SELECT {', '.join(RECORD_FIELDS)} FROM action_record ORDER BY seq DESC")  # nosec B608 (SQL text is built from constant column names and ? placeholders only; every value is bound)
 
 
 def clear_records() -> None:
