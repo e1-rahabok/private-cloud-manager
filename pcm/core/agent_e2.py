@@ -43,7 +43,7 @@ def _public() -> bool:
 def _post(endpoint: str, key: str, body: dict, timeout: int = 60) -> dict:
     req = urllib.request.Request(endpoint.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310 (URL comes from PCM's own configuration, never from a request)
         return json.loads(r.read())
 
 
@@ -202,6 +202,6 @@ def _post_raw(url: str, body: dict, timeout: int) -> dict:
     if secret:
         headers["Authorization"] = f"Bearer {secret}"
     req = urllib.request.Request(url, data=json.dumps(body, default=str).encode(), headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310 (URL comes from PCM's own configuration, never from a request)
         return json.loads(r.read())
 

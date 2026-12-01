@@ -21,7 +21,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install pyyaml==6.0.2
+      - run: pip install -r requirements.txt
+      # R-WS-036: the pinned dependencies have no known advisory, and bandit at medium severity and above reads all Python code.
+      # A report that stays carries a `# nosec` with its reason on the line; a scanner that cannot run fails the step.
+      - name: Dependency audit and static security scan (R-WS-036)
+        run: pip install pip-audit bandit && pip-audit -r requirements.txt && bandit -r . -ll -q -x ./.git
       - name: Unit tests of every workspace
         run: python -m unittest discover -s pcm -t . -p "test_*.py"
 
@@ -33,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install pyyaml==6.0.2
+      - run: pip install -r requirements.txt
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -65,7 +69,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install pyyaml==6.0.2
+      - run: pip install -r requirements.txt
       - name: The public build
         run: python3 tools/check_public_build.py --workspace _workspace
       - name: Planted breaks of the check

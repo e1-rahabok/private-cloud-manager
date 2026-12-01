@@ -42,7 +42,7 @@ def health(settings: dict) -> dict:
     if hit and time.monotonic() - hit[0] < HEALTH_SECONDS:
         return hit[1]
     try:
-        with urllib.request.urlopen(url.rstrip("/") + "/v1/health", timeout=2) as r:
+        with urllib.request.urlopen(url.rstrip("/") + "/v1/health", timeout=2) as r:  # nosec B310 (URL comes from PCM's own configuration, never from a request)
             body = json.loads(r.read())
         out = {"available": bool(body.get("ok")), "model": body.get("model")}
     except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, OSError):

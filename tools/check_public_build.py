@@ -67,7 +67,7 @@ class Running:
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{self.port}/exec", timeout=2)
+                urllib.request.urlopen(f"http://127.0.0.1:{self.port}/exec", timeout=2)  # nosec B310 (address is the local build under check, an http address built in the tool)
                 break
             except urllib.error.HTTPError:
                 break
@@ -77,7 +77,7 @@ class Running:
     def get(self, path: str) -> tuple[int, dict]:
         url = f"http://127.0.0.1:{self.port}{path}" + (("&" if "?" in path else "?") + "now=" + NOW if path.startswith("/api/") else "")
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
+            with urllib.request.urlopen(url, timeout=30) as r:  # nosec B310 (address is the local build under check, an http address built in the tool)
                 return r.status, dict(r.headers)
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers)
