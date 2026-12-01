@@ -15,6 +15,7 @@ The prototype runs on synthetic ACME data. It does not connect to vCenter or VCF
 - `pcm.env.example` sets `PCM_HOST=127.0.0.1`, so a new install listens only inside the VM, behind nginx (R-LIVE-037).
 - Turn on security updates: `apt install -y unattended-upgrades && dpkg-reconfigure -f noninteractive unattended-upgrades` (R-LIVE-037).
 - The service runs as its own user, `pcm`, with write access only to `/var/lib/pcm`.
+- `PCM_ALLOWED_HOSTS` in `/etc/pcm/pcm.env` lists the DNS names that reach PCM (R-PCMSEC-001). A write sent to another host name, or from another origin, is refused with 403. Empty: `localhost` and IP addresses only.
 - The Agent E2 key, if used, lives in `/etc/pcm/pcm.env`, readable by root and the `pcm` group only.
 
 ## Install

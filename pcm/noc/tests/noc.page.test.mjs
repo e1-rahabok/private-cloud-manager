@@ -132,6 +132,10 @@ try {
   const why = await page.locator('.why').first().innerText();
   check('NPG-7', disabled && why.includes('Production VM: escalate instead'), why);
 
+  // T-PCMSEC-002b the action history says that PCM has no sign-in and that the name is a claim
+  const claimNote = await page.locator('[data-claim-note]').first().innerText();
+  check('NPG-CLAIM', /no sign-in/.test(claimNote) && /claim/.test(claimNote), claimNote);
+
   // NPG-9 Agent E2 draft on the incident page, from the panel
   await go('/noc/alert/inc-fr-s-02');
   const noSection = !(await page.$('button[data-agent]')) && !(await page.$$eval('main h2', hs => hs.some(h => h.textContent.trim() === 'Agent E2')));

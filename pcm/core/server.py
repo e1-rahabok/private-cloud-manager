@@ -11,6 +11,7 @@ Synthetic-only query parameters (pcm/executive/spec/api.yaml): now=<ISO time>, e
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import mimetypes
 import os
@@ -18,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import deployment, generator
+from . import deployment, generator, store
 from ..capacity import capacity
 from ..docs_workspace import docs_workspace
 from ..executive import api
@@ -187,22 +188,53 @@ PAGES = {"/docs": "/docs/index.html", "/capacity": "/capacity/index.html", "/cap
          "/noc/alerts": "/noc/alerts.html", "/noc/shift": "/noc/shift.html"}
 
 
-def write_refusal(headers, public: bool, environ=None) -> tuple[int, str] | None:
-    """Why a write is refused, or None (SEC-9). A page on another site must not be able to change cases and decisions
-    for the operator who opens it, so a write needs a JSON content type (a cross-site form or text/plain post cannot
-    set one without a preflight), the same Origin as Host, and a Host on PCM_ALLOWED_HOSTS when that list is set."""
+def allowed_hosts(public: bool, environ=None) -> tuple[list[str], bool]:
+    """PCM's configured host list (PCM_ALLOWED_HOSTS, comma separated names without a port) and whether any IP address
+    literal is also accepted. Unset: this machine's own names, any IP address literal (a rebinding page needs a name),
+    and, in the public demo, the Vercel names of the project."""
     env = os.environ if environ is None else environ
+    listed = [h.strip().lower() for h in (env.get("PCM_ALLOWED_HOSTS") or "").split(",") if h.strip()]
+    if listed:
+        return listed, False
+    hosts = ["localhost"]
+    if public:
+        hosts += [h.lower() for h in (env.get("VERCEL_URL"), env.get("VERCEL_PROJECT_PRODUCTION_URL"), env.get("VERCEL_BRANCH_URL")) if h]
+    return hosts, True
+
+
+def _host_name(netloc: str) -> str:
+    netloc = netloc.strip().lower()
+    if netloc.startswith("["):
+        return netloc[1:].split("]")[0]
+    return netloc.rsplit(":", 1)[0] if netloc.count(":") == 1 else netloc
+
+
+def _listed(netloc: str, hosts: list[str], ips: bool, public: bool) -> bool:
+    name = _host_name(netloc)
+    if name in hosts or (public and name.endswith(".vercel.app")):
+        return True
+    if ips:
+        try:
+            ipaddress.ip_address(name)
+            return True
+        except ValueError:
+            return False
+    return False
+
+
+def write_refusal(headers, public: bool, environ=None) -> tuple[int, str] | None:
+    """Why a write is refused, or None (R-PCMSEC-001, SEC-9). Every refusal is 403. A write needs the JSON content type
+    (a cross-site form or text/plain post cannot set it without a preflight), an Origin that is absent or on the host
+    list, and a Host on the list."""
+    hosts, ips = allowed_hosts(public, environ)
     ctype = (headers.get("Content-Type") or "").split(";")[0].strip().lower()
     if ctype != "application/json":
-        return 415, "a write must be sent as application/json"
-    host = (headers.get("Host") or "").strip().lower()
-    origin = headers.get("Origin")
-    if origin is not None and urlparse(origin).netloc.lower() != host:
-        return 403, "a write must come from this site"
-    listed = [h.strip().lower() for h in (env.get("PCM_ALLOWED_HOSTS") or "").split(",") if h.strip()]
-    name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
-    if listed and not public and name not in listed:
+        return 403, "a write must be sent as application/json"
+    if not _listed(headers.get("Host") or "", hosts, ips, public):
         return 403, "this host name is not allowed"
+    origin = headers.get("Origin")
+    if origin is not None and not _listed(urlparse(origin).netloc, hosts, ips, public):
+        return 403, "a write must come from this site"
     return None
 
 
@@ -274,6 +306,17 @@ class Handler(BaseHTTPRequestHandler):
             return {"continues": None, "by": None, "source": "closed", "reason": why, "notice": deployment.NOTICES[why]}
         return deployment.notice(why)
 
+    def request_address(self) -> str:
+        """Where the write came from: the platform's header in the public demo, nginx's X-Forwarded-For on the lab VM when nginx
+        (on the same machine) is the peer, else the peer. A header sent by any other peer is not believed."""
+        peer = self.client_address[0]
+        if deployment.is_public():
+            return deployment.caller_address(self.headers, peer)
+        forwarded = self.headers.get("X-Forwarded-For")
+        if forwarded and peer in ("127.0.0.1", "::1"):
+            return forwarded.split(",")[0].strip()
+        return peer
+
     def do_POST(self):
         u = urlparse(self.path)
         parts = [p for p in u.path.split("/") if p]
@@ -284,6 +327,7 @@ class Handler(BaseHTTPRequestHandler):
         refusal = write_refusal(self.headers, deployment.is_public())
         if refusal:
             return self.send(refusal[0], json.dumps({"error": refusal[1]}).encode(), "application/json")
+        store.set_client(self.request_address())
         q = parse_qs(u.query)
         length = int(self.headers.get("Content-Length") or 0)
         try:
