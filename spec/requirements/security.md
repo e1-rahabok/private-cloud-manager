@@ -37,3 +37,24 @@ Milestone: M4.
 Test scenarios:
 - T-PCMSEC-002a (anywhere, automated by a test of the PCM server in `pcm/`, to write): a POST with the claimed name `alice` from a test client address writes a record whose claimed name is `alice` and whose client address is that address; the record view labels the name as claimed.
 - T-PCMSEC-002b (anywhere, page test, to write): the page that shows the record and the README each carry the sentence that the name is a claim and that PCM has no sign-in.
+
+### R-PCMSEC-003 PCM's server limits what it reads and sends security headers
+
+Why: a request with a huge, negative or malformed `Content-Length`, or one that never finishes, holds a worker or drops the connection, and a page with no framing or content policy can be framed or sniffed; on the lab VM no platform in front applies these limits.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-11); R-WS-037; DESIGN-24; ASVS V13.1 and V14.4; ISO 27002 8.9; R-PCMSEC-001.
+
+Milestone: M4.
+
+- Given a POST to PCM's server that passed the checks of R-PCMSEC-001 (a refusal there is answered first, 403, before any length is read)
+- When its `Content-Length` is not made only of the ASCII digits 0 to 9 (`-5`, `1_0`, `+5` and `abc` are refused)
+- Then the server answers 400 from the header alone, reads no body and keeps running
+- And a `Content-Length` above 1 MB (1048576 bytes) gets 413 the same way
+- And a connection that sends nothing for the read timeout is closed, 30 seconds by default, set lower for tests by the environment variable `PCM_READ_TIMEOUT_SECONDS`
+- And every response carries `X-Content-Type-Options: nosniff` and this `Content-Security-Policy`: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`, which PCM's pages need because they hold inline scripts and styles
+
+Test scenarios:
+- T-PCMSEC-003a (anywhere, automated by a test of the PCM server in `pcm/`, to write): POSTs with `Content-Length` of `99999999`, `-5`, `1_0` and `abc` end as stated, and the server answers the next request; with `PCM_READ_TIMEOUT_SECONDS=1`, a connection that sends nothing is closed within 3 seconds. A server with no limits would read, hang or crash, so this fails when the reason on the Why line is not met.
+- T-PCMSEC-003b (anywhere, the same test): a POST with `Origin: https://example.org` and `Content-Length: -5` gets 403, not 400.
+- T-PCMSEC-003c (anywhere, the same test): a page response and an API response each carry both headers.
+- T-PCMSEC-003d (anywhere, page test in a real browser, to write): each PCM page loads under the policy with no console error from it, and its scripts run.
