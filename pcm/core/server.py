@@ -15,6 +15,7 @@ import ipaddress
 import json
 import mimetypes
 import os
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -238,7 +239,42 @@ def write_refusal(headers, public: bool, environ=None) -> tuple[int, str] | None
     return None
 
 
+MAX_BODY_BYTES = 1048576  # R-PCMSEC-003: the largest request body PCM reads
+SECURITY_HEADERS = (
+    ("X-Content-Type-Options", "nosniff"),
+    ("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                                "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"),
+)
+
+
+def read_timeout(environ=None) -> float:
+    """Seconds a connection may stay silent before it is closed: PCM_READ_TIMEOUT_SECONDS, 30 by default (R-PCMSEC-003)."""
+    env = os.environ if environ is None else environ
+    try:
+        value = float(env.get("PCM_READ_TIMEOUT_SECONDS") or 30)
+    except ValueError:
+        return 30.0
+    return value if value > 0 else 30.0
+
+
+def content_length(raw) -> int | None:
+    """The body length a header states, or None when it is not made only of the ASCII digits 0 to 9 (R-PCMSEC-003).
+    An absent header is 0."""
+    if raw is None or raw == "":
+        return 0
+    return int(raw) if raw.isascii() and re.fullmatch(r"[0-9]+", raw) else None
+
+
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        self.timeout = read_timeout()  # StreamRequestHandler applies it to the connection: a silent client is dropped
+        super().setup()
+
+    def end_headers(self):
+        for name, value in SECURITY_HEADERS:  # every response, errors from the base class included
+            self.send_header(name, value)
+        super().end_headers()
+
     def log_message(self, *args):  # quiet
         pass
 
@@ -327,9 +363,14 @@ class Handler(BaseHTTPRequestHandler):
         refusal = write_refusal(self.headers, deployment.is_public())
         if refusal:
             return self.send(refusal[0], json.dumps({"error": refusal[1]}).encode(), "application/json")
+        length = content_length(self.headers.get("Content-Length"))
+        if length is None or length > MAX_BODY_BYTES:  # answered from the header alone: no body is read (R-PCMSEC-003)
+            self.close_connection = True
+            return self.send(400 if length is None else 413,
+                             json.dumps({"error": "bad Content-Length" if length is None else "the request is above 1 MB"}).encode(),
+                             "application/json")
         store.set_client(self.request_address())
         q = parse_qs(u.query)
-        length = int(self.headers.get("Content-Length") or 0)
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
