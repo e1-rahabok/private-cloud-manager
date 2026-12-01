@@ -5,7 +5,8 @@ Rules, tools and paths of private-cloud-manager, the repository of PCM (Private 
 ## Files of the method
 
 - Roadmap, open questions and the specification that binds several repositories: the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md), [OPEN-QUESTIONS.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/OPEN-QUESTIONS.md), [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) (goals, scope, constraints, risks) and [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md) (contracts and design choices).
-- No hook runs here. Before acting, read the open milestone in the workspace's ROADMAP.md: the first heading that does not end with ": done".
+- No hook runs here. Before acting, read the open milestone in the workspace's ROADMAP.md: the first heading that ends with neither ": done" nor ": in review" (R-WS-022 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). A milestone in review waits for the author, and the next may open on the author's word.
+- Every pull request description holds `Roadmap: M<n>, <the start of its line in the workspace's ROADMAP.md>` or `Roadmap: none, <reason>` (R-WS-023 in the same file).
 - Requirements of this repository: [`spec/requirements/`](spec/requirements) (DESIGN-4). Each requirement belongs to the workspace milestone that ROADMAP.md names.
 - Test plan of this repository: [spec/test-plan.md](spec/test-plan.md): test levels, the lab run order of `tools/lab/Test-Live.ps1`, and the reference script `tools/lab/live_reference.py`, both to write in M8, the workspace's milestone for the live demo.
 - Decisions inside this repository: [decisions.md](decisions.md), IDs D-nnn. Add no new block to it: put a new outcome in a requirement or a design note, with its reason.
