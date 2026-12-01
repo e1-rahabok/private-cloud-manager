@@ -180,7 +180,7 @@ class EntryAddressTest(unittest.TestCase):
         def get(path):
             for _ in range(60):
                 try:
-                    r = urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=20)
+                    r = urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=20)  # nosec B310 (test of a local server, an http address built in the test)
                     return r.status, r.read()
                 except urllib.error.HTTPError as e:
                     return e.code, e.read()
