@@ -352,7 +352,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 ## D-035 Health as three plain questions
 
 - **Date:** 2026-11-20
-- **Decision:** L1 and the CIO see health as three plain questions, in this order: **Is it up? Is it fast? Is it safe?** They are not shown the split between security and compliance. Source: SP5 framework, https://github.com/e1-rahabok/agent-e2/tree/main/knowledge/sp5-framework
+- **Decision:** L1 and the CIO see health as three plain questions, in this order: **Is it up? Is it fast? Is it safe?** They are not shown the split between security and compliance. Source: SP5 framework, https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge/sp5-framework
 - **Reason:** A system that is down has no security or performance problem. Up is not fast. Fast is not safe. The split between security and compliance helps experts, not L1 or the CIO.
 
 ## D-036 The five NOC wall screens
@@ -766,7 +766,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 ## D-104 Band figures without band names
 
 - **Date:** 2026-11-22
-- **Decision:** Band figures do not write the band's name. A figure in a band (green, yellow, orange, red) is a tinted pill with a bar; the word GREEN, YELLOW, ORANGE or RED after it, in the figure and in the chart tooltip and the risk sentence, is removed, on every object. The four parts of Cluster Consumption (CPU Thread Utilization, Memory Consumed, Memory Ballooned, Memory Zip Swap, and Memory Tiering) now carry a band too, from the Agent E2 catalog knowledge/catalog/thresholds-capacity.yaml (band ends 55/70/85, 70/80/90, 1/2/4, 0.25/0.5/1; DRAM Consumed 80/85/90 and Memory Tiering Consumption 15/30/45 on tiered hosts, changed on 2026-11-22 to follow Agent E2). Revises D-100 (the name beside the figure).
+- **Decision:** Band figures do not write the band's name. A figure in a band (green, yellow, orange, red) is a tinted pill with a bar; the word GREEN, YELLOW, ORANGE or RED after it, in the figure and in the chart tooltip and the risk sentence, is removed, on every object. The four parts of Cluster Consumption (CPU Thread Utilization, Memory Consumed, Memory Ballooned, Memory Zip Swap, and Memory Tiering) now carry a band too, from the Agent E2 catalog ai-knowledge/catalog/thresholds-capacity.yaml (band ends 55/70/85, 70/80/90, 1/2/4, 0.25/0.5/1; DRAM Consumed 80/85/90 and Memory Tiering Consumption 15/30/45 on tiered hosts, changed on 2026-11-22 to follow Agent E2). Revises D-100 (the name beside the figure).
 - **Reason:** The author: the color already says it, the word repeats it. Exception to the rule that color is never the only signal; the pill and bar stay, and the author owns the call.
 
 ## D-105 Removal of the "Just above the line" section
@@ -820,7 +820,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 ## D-113 The Cluster Risk parts
 
 - **Date:** 2026-11-23
-- **Decision:** The Cluster Risk parts follow the Agent E2 catalog (knowledge/catalog/thresholds-risk.yaml): Highest ESXi DRAM Memory Consumed is removed, and Worst ESXi active memory (tiered hosts) and Worst ESXi NVMe read latency are added, under the catalog names and limits, after swapped + zipped memory. The two memory tiering parts show only on a cluster with a tiered host; the estate has none, so a cluster shows 10 parts. PCM scenario story M-5 scores Cluster Risk from the same 10 rows. Settles the open item of D-109 (the prototype's Risk list).
+- **Decision:** The Cluster Risk parts follow the Agent E2 catalog (ai-knowledge/catalog/thresholds-risk.yaml): Highest ESXi DRAM Memory Consumed is removed, and Worst ESXi active memory (tiered hosts) and Worst ESXi NVMe read latency are added, under the catalog names and limits, after swapped + zipped memory. The two memory tiering parts show only on a cluster with a tiered host; the estate has none, so a cluster shows 10 parts. PCM scenario story M-5 scores Cluster Risk from the same 10 rows. Settles the open item of D-109 (the prototype's Risk list).
 - **Reason:** The author (2026-11-23): one list of Risk parts across the adapter, Agent E2 and PCM. The extra row also stopped Agent E2 from naming the part that moved Cluster Risk: the parts did not rebuild the score (63.9 against 62.8). Now they do (62.4 against 62.4).
 
 ## D-114 Computed values at the start of an answer
