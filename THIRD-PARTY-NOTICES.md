@@ -1,6 +1,6 @@
 # Third-party notices
 
-What this repository holds or ships that is not the author's, with its owner, its licence and where it is used (R-WS-032 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). The repository has no licence file of its own until the author answers Q-WS-147.
+What this repository holds or ships that is not the author's, with its owner, its licence and where it is used (R-WS-032 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). The repository has no licence file of its own, by the author's decision (Q-WS-147, 2026-12-01).
 
 ## Code that ships
 
