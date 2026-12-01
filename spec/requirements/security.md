@@ -36,3 +36,21 @@ Milestone: M4.
 Test scenarios:
 - T-PCMSEC-002a (anywhere, automated by a test of the PCM server in `pcm/`, to write): a POST with the claimed name `alice` from a test client address writes a record whose claimed name is `alice` and whose client address is that address; the record view labels the name as claimed.
 - T-PCMSEC-002b (anywhere, page test, to write): the page that shows the record and the README each carry the sentence that the name is a claim and that PCM has no sign-in.
+
+### R-PCMSEC-003 PCM's server limits what it reads and sends security headers
+
+Why: a request with a huge or malformed `Content-Length`, or one that never finishes, holds a worker or drops the connection, and a page with no framing or content policy can be framed or sniffed; on the lab VM no platform in front applies these limits.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-11); R-WS-037; DESIGN-24; ASVS V13.1 and V14.4; ISO 27002 8.9.
+
+Milestone: M4.
+
+- Given a request to PCM's server
+- When it carries a `Content-Length` above 1 MB, or a value that is not a whole number
+- Then the server answers 413 or 400 from the header alone, reads no body, and keeps running
+- And a connection that sends nothing for 30 seconds is closed
+- And every response carries `X-Content-Type-Options: nosniff`, `Content-Security-Policy` with `frame-ancestors 'none'`, and a content policy that allows only PCM's own origin
+
+Test scenarios:
+- T-PCMSEC-003a (anywhere, automated by a test of the PCM server in `pcm/`, to write): a POST of `Content-Length: 99999999`, one of `Content-Length: abc` and a stalled connection each end as stated and the server answers the next request. A server with no limits would read, crash or wait, so this fails when the reason on the Why line is not met.
+- T-PCMSEC-003b (anywhere, the same test): a page response and an API response each carry the three headers.
