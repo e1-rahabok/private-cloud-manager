@@ -31,6 +31,6 @@ Then open `http://localhost:8080/exec`.
 - [isvara](https://github.com/e1-rahabok/isvara): isvara.io, the public website.
 - [private-cloud-workspace](https://github.com/e1-rahabok/private-cloud-workspace): the contracts between these repositories, the specification that binds several of them, and the roadmap with its releases and milestones.
 
-## Who acted
+## The name of the actor in the action history
 
 PCM has no sign-in: it is a demo on a private network. The name on an action in the action history is a claim made by the request, not a verified person. The record also keeps the address the request came from. A write is accepted only from PCM's own page ([spec/requirements/security.md](spec/requirements/security.md)); on a lab VM reached by a DNS name, set `PCM_ALLOWED_HOSTS` to the names that reach it ([deploy/README.md](deploy/README.md)).
