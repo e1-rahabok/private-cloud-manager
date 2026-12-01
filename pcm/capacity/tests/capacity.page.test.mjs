@@ -22,7 +22,7 @@ const start = async () => {
 let server = await start();
 const BASE = `http://127.0.0.1:${PORT}`;
 const q = `?now=${encodeURIComponent(NOW)}`;
-const reset = () => fetch(`${BASE}/api/noc/_reset${q}`, { method: 'POST', body: '{}' });
+const reset = () => fetch(`${BASE}/api/noc/_reset${q}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 const PAGES = ['/capacity', '/capacity/clusters', '/capacity/group/FR-Silver', '/capacity/group/TK-Silver', '/capacity/demand', '/capacity/what-if', '/capacity/plan', '/capacity/waste'];
 const results = [];
 const check = (id, ok, detail = '') => { results.push({ ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id}${detail ? ' - ' + detail : ''}`); };

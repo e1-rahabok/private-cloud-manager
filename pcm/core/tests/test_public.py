@@ -48,7 +48,7 @@ def get(url, headers=None):
 
 
 def post(url, body, headers=None):
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers or {})
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
             return r.status, json.loads(r.read())
@@ -84,6 +84,25 @@ class Running(unittest.TestCase):
 
 class PublicMode(Running):
     ENV = {"PCM_PUBLIC_QUESTIONS": "open"}
+
+    def test_SEC9_a_cross_site_text_plain_post_is_refused(self):  # T-WS-037b
+        url = f"{self.base}/api/noc/_reset"
+        for headers in ({"Content-Type": "text/plain"}, {"Content-Type": "application/x-www-form-urlencoded"}, {},
+                        {"Content-Type": "application/json", "Origin": "http://evil.example"},
+                        {"Content-Type": "application/json", "Origin": "null"}):
+            req = urllib.request.Request(url, data=b"{}", headers=headers)
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(req, timeout=10)
+            self.assertIn(e.exception.code, (403, 415), headers)
+        host = self.base.split("//")[1]
+        code, _ = post(url, {}, {"Origin": "http://" + host})  # the page's own origin still writes
+        self.assertEqual(code, 200)
+
+    def test_SEC9_a_host_off_the_list_is_refused_in_lab_mode(self):  # T-WS-037b
+        env = {"PCM_ALLOWED_HOSTS": "pcm.lab.example, localhost"}
+        self.assertIsNone(server.write_refusal({"Content-Type": "application/json", "Host": "localhost:8080"}, False, env))
+        self.assertEqual(server.write_refusal({"Content-Type": "application/json", "Host": "rebind.evil.example:8080"}, False, env)[0], 403)
+        self.assertIsNone(server.write_refusal({"Content-Type": "application/json", "Host": "anything"}, False, {}))
 
     def test_PUBLIC_001a_every_synthetic_page_opens_and_no_live_route_answers(self):  # T-PUBLIC-001a
         for path in SYNTHETIC_PAGES:

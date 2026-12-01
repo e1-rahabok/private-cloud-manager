@@ -187,6 +187,25 @@ PAGES = {"/docs": "/docs/index.html", "/capacity": "/capacity/index.html", "/cap
          "/noc/alerts": "/noc/alerts.html", "/noc/shift": "/noc/shift.html"}
 
 
+def write_refusal(headers, public: bool, environ=None) -> tuple[int, str] | None:
+    """Why a write is refused, or None (SEC-9). A page on another site must not be able to change cases and decisions
+    for the operator who opens it, so a write needs a JSON content type (a cross-site form or text/plain post cannot
+    set one without a preflight), the same Origin as Host, and a Host on PCM_ALLOWED_HOSTS when that list is set."""
+    env = os.environ if environ is None else environ
+    ctype = (headers.get("Content-Type") or "").split(";")[0].strip().lower()
+    if ctype != "application/json":
+        return 415, "a write must be sent as application/json"
+    host = (headers.get("Host") or "").strip().lower()
+    origin = headers.get("Origin")
+    if origin is not None and urlparse(origin).netloc.lower() != host:
+        return 403, "a write must come from this site"
+    listed = [h.strip().lower() for h in (env.get("PCM_ALLOWED_HOSTS") or "").split(",") if h.strip()]
+    name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
+    if listed and not public and name not in listed:
+        return 403, "this host name is not allowed"
+    return None
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):  # quiet
         pass
@@ -262,6 +281,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, b'{"error":"not found"}', "application/json")
         if parts[:2] not in (["api", "noc"], ["api", "l2"], ["api", "capacity"]):
             return self.send(404, b'{"error":"not found"}', "application/json")
+        refusal = write_refusal(self.headers, deployment.is_public())
+        if refusal:
+            return self.send(refusal[0], json.dumps({"error": refusal[1]}).encode(), "application/json")
         q = parse_qs(u.query)
         length = int(self.headers.get("Content-Length") or 0)
         try:
