@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS action_record (
   reason       TEXT,
   before       TEXT,
   after        TEXT,
-  expires_at   TEXT
+  expires_at   TEXT,
+  client_address TEXT              -- the address the request came from; optional, absent in older records (R-PCMSEC-002)
 );
 CREATE TRIGGER IF NOT EXISTS action_record_no_update BEFORE UPDATE ON action_record
 BEGIN SELECT RAISE(ABORT, 'action_record is append-only'); END;

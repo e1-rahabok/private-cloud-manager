@@ -30,6 +30,7 @@ Milestone: M4.
 - When the record is written
 - Then it keeps the name the request gave, labelled as a claimed name wherever PCM shows it, and the address the request came from, in a field beside it
 - And the page and the documentation of PCM say that no sign-in exists and that the name is a claim
+- And the column `client_address` is listed in the schema file [database-schema.sql](../../pcm/core/spec/database-schema.sql), which the store is generated from, as optional text
 - And the new address field is optional and additive: no contract C1 to C5 of the workspace's system design names the audit record, and a reader of an older record that lacks the field still works
 - And a customer who needs a verified identity needs a sign-in, which release 1.0 does not build (ASSUMPTION-9)
 
