@@ -27,6 +27,6 @@ In scope:
 
 Out of scope: vulnerabilities in VMware Cloud Foundation, VCF Operations, vCenter, Vercel or GitHub. Report those to their vendors.
 
-## What to expect
+## Response time
 
 There is no guaranteed response time. A fix goes to `main` in a pull request.
