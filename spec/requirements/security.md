@@ -1,0 +1,38 @@
+# Requirements: PCM's security
+
+What PCM's server checks before it accepts a write, and what its audit record says about who acted. PCM has no sign-in: it is a demo on a private network (the author, 2026-12-01: "No need login to PCM as it's just a demo."; ASSUMPTION-9 and DESIGN-24 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) and [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)).
+
+### R-PCMSEC-001 A write is accepted only from PCM's own page
+
+Why: the operator's browser sits on the private network, so a web page on another site that the operator opens could post a change of cases and decisions to PCM; the private network alone does not stop the operator's own browser.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-9); R-WS-037; DESIGN-24; ASVS V4.2.2 and V13.2; the author, 2026-12-01 (no sign-in for PCM, the fix needs none).
+
+Milestone: M4.
+
+- Given a request that changes data in PCM (a POST)
+- When PCM receives it
+- Then it is refused with HTTP 403 unless its `Content-Type` is `application/json`, its `Origin` header is absent or names a host of PCM's configured list, and its `Host` header is on that list
+- And a refused request changes nothing and writes no audit record
+
+Test scenarios:
+- T-PCMSEC-001a (anywhere, automated by a test of the PCM server in `pcm/`, to write): a POST sent as `text/plain` with a JSON body, a POST with `Origin: https://example.org`, and a POST with a `Host` outside the list are each refused with 403 and leave the case store unchanged; the same POST as `application/json` from the PCM origin succeeds. A server that checked nothing would accept the first three, so this fails when the reason on the Why line is not met.
+
+### R-PCMSEC-002 The audit record says that the name of the actor is a claim
+
+Why: with no sign-in, the name in the record comes from the request, so a reader of the record must not take it for a verified person; the client address beside it is the most the server can say without identity.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-10); R-WS-037; DESIGN-24; ISO 27002 8.15; the author, 2026-12-01 (no sign-in for PCM; the outcome is in the review's section Decision of the author).
+
+Milestone: M4.
+
+- Given a change that PCM writes to its append-only record
+- When the record is written
+- Then it keeps the name the request gave, labelled as a claimed name wherever PCM shows it, and the address the request came from, in a field beside it
+- And the page and the documentation of PCM say that no sign-in exists and that the name is a claim
+- And the new address field is optional and additive: no contract C1 to C5 of the workspace's system design names the audit record, and a reader of an older record that lacks the field still works
+- And a customer who needs a verified identity needs a sign-in, which release 1.0 does not build (ASSUMPTION-9)
+
+Test scenarios:
+- T-PCMSEC-002a (anywhere, automated by a test of the PCM server in `pcm/`, to write): a POST with the claimed name `alice` from a test client address writes a record whose claimed name is `alice` and whose client address is that address; the record view labels the name as claimed.
+- T-PCMSEC-002b (anywhere, page test, to write): the page that shows the record and the README each carry the sentence that the name is a claim and that PCM has no sign-in.
