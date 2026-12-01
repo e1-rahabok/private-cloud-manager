@@ -9,7 +9,7 @@ Private Cloud Manager (PCM) is built from its specification. A contribution that
 - **Improve a document.** Fix a sentence or a broken link in a pull request.
 - **Change behaviour.** Open an issue first, so the change can be placed in the specification and its roadmap milestone.
 
-## How the code is made
+## Code generation
 
 - AI generates all code in [`pcm/`](pcm) from the `spec/` folders and design notes beside it. The generated files of a workspace folder are not edited by hand: a hand edit is removed by the next regeneration.
 - Change the specification first, then regenerate the code from it. A pull request that changes generated code without changing the specification is sent back.
@@ -34,6 +34,6 @@ The same tests run in continuous integration on every pull request, with the wor
 - No secrets, no lab addresses and no personal data in code, tests, documents or screenshots.
 - Write in plain words, in short sentences. The workspace's [writing rules](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/README.md) apply.
 
-## Where the plan is
+## Plan and roadmap
 
 The roadmap, open questions and specification that bind several repositories are in [private-cloud-workspace](https://github.com/e1-rahabok/private-cloud-workspace).
