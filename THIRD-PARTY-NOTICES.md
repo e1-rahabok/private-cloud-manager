@@ -4,7 +4,7 @@ What this repository holds or ships that is not the author's, with its owner, it
 
 ## Code that ships
 
-[`requirements.txt`](requirements.txt) pins the one Python dependency, and CI audits it with `pip-audit`. The pages are plain JavaScript with no package and no CDN.
+[`requirements.txt`](requirements.txt) pins the one Python dependency, and CI audits it with `pip-audit`. PCM's own pages are plain JavaScript with no package and no CDN. Two pages of the author's papers are the exception, below.
 
 | Package | Owner | Licence | Used for |
 | --- | --- | --- | --- |
@@ -15,6 +15,10 @@ The page tests install Playwright (Apache-2.0, Microsoft) in CI only; it ships n
 ## Fonts
 
 - Manrope (The Manrope Project Authors), weights 400 to 800, SIL Open Font License 1.1, with its licence file in [`pcm/core/pages/fonts/`](pcm/core/pages/fonts).
+
+## Loaded from a CDN
+
+- Chart.js 4 (MIT, the Chart.js contributors), loaded from `cdn.jsdelivr.net` by the two pages [`author-papers/Cluster Capacity.html`](author-papers/Cluster%20Capacity.html) and [`author-papers/Cluster Performance.html`](author-papers/Cluster%20Performance.html). The pages are the author's papers, not part of PCM, and show no chart when the CDN is unreachable.
 
 ## Screenshots and papers
 
