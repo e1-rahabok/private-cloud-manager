@@ -116,10 +116,10 @@ class PublicMode(Running):
         env = {"PCM_ALLOWED_HOSTS": "pcm.lab.example, localhost"}
         ok = {"Content-Type": "application/json", "Host": "pcm.lab.example:8080"}
         self.assertIsNone(server.write_refusal(ok, False, env))
-        self.assertEqual(server.write_refusal({**ok, "Host": "10.0.0.5:8080"}, False, env)[0], 403)  # a list is the whole list
+        self.assertEqual(server.write_refusal({**ok, "Host": "10.20.0.5:8080"}, False, env)[0], 403)  # a list is the whole list
         self.assertEqual(server.write_refusal({**ok, "Origin": "https://other.example"}, False, env)[0], 403)
         self.assertIsNone(server.write_refusal({**ok, "Origin": "http://pcm.lab.example:8080"}, False, env))
-        self.assertIsNone(server.write_refusal({"Content-Type": "application/json; charset=utf-8", "Host": "10.0.0.5:8080"}, False, {}))
+        self.assertIsNone(server.write_refusal({"Content-Type": "application/json; charset=utf-8", "Host": "10.20.0.5:8080"}, False, {}))
         self.assertEqual(server.write_refusal({"Content-Type": "application/json", "Host": "evil.example"}, False, {})[0], 403)
 
     def test_PCMSEC002_the_record_keeps_the_claimed_name_and_the_client_address(self):  # T-PCMSEC-002a
