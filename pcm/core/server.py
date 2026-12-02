@@ -299,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
                                  "application/json" if u.path.startswith("/api/") else "text/plain")
             if u.path == "/robots.txt":
                 return self.send(200, b"User-agent: *\nDisallow: /\n", "text/plain")
+        if u.path == "/health":  # the outside check's address: no model call, no store write (R-WS-028)
+            return self.send(200, json.dumps(deployment.health()).encode(), "application/json")
         if u.path.startswith("/api/"):
             try:
                 data = route(u.path, parse_qs(u.query))

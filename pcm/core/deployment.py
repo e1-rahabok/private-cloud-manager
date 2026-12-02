@@ -214,6 +214,12 @@ class PublicLimits:
         return cost
 
 
+    def switch_set(self) -> bool:
+        """True when the author has set the questions switch (stored or in the project's settings); an unset switch is closed
+        but is not a turned-on kill switch."""
+        return bool(self.store.text("pcm:public:questions") or self.env.get("PCM_PUBLIC_QUESTIONS"))
+
+
 LIMITS: PublicLimits | None = None
 
 
@@ -246,3 +252,18 @@ def with_ai_note(out: dict) -> dict:
     if out.get("source") == "service" and out.get("content"):
         out["content"] = out["content"].rstrip() + "\n\n" + AI_NOTE
     return out
+
+
+def health(lim: PublicLimits | None = None) -> dict:
+    """The answer of `/health` (R-WS-028): `ok`, `ask` (open or closed) and `kill` (true or false). It reads the switch and the
+    day's spend, and makes no model call. `kill` is true when the switch is set and is not `open`; a switch never set reads
+    `ask: closed` and `kill: false`, because the questions have not been opened yet."""
+    lim = lim or limits()
+    opened = lim.questions_open()
+    kill = lim.switch_set() and not opened
+    spent = lim.spent_today()
+    ceiling = spent >= lim.ceiling_usd()
+    body = {"ok": True, "ask": "open" if opened and not ceiling else "closed", "kill": kill}
+    if ceiling:
+        body["spend_usd"] = round(spent, 2)
+    return body
