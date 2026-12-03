@@ -493,7 +493,7 @@ Milestone: M8, first slice.
 - And when no part lost points, the answer says no part pulled the KPI down
 
 Test scenarios:
-- T-LIVE-030a (lab, automated by tools/lab/live_reference.py and pcm/l2/tests/live.lab.test.mjs::test_agent_worst_part, to write). Data: Agent E2 on the lab VM with the gateway key. Steps: the reference script scores every part at the worst point; the page test asks the question and reads the answer. Expected: the answer names the reference's part as the main cause; when the wording differs, the automatic grader of [SCOPE-6, Agent E2 in release 1.0](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) judges it with one key point: the reference's part, named as the main cause.
+- T-LIVE-030a (lab, automated by tools/lab/live_reference.py and pcm/l2/tests/live.lab.test.mjs::test_agent_worst_part, to write). Data: Agent E2 on the lab VM with the gateway key. Steps: the reference script scores every part at the worst point; the page test asks the question and reads the answer. Expected: the answer names the reference's part as the main cause; when the wording differs, the author's rating (R-LIVE-035) judges it with one key point: the reference's part, named as the main cause. The automatic grader of [SCOPE-6, Agent E2 in release 1.0](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) can judge it after release 1.0.
 
 ## Tests and the synthetic demo
 
@@ -646,11 +646,11 @@ Milestone: M8.
 - And each figure it states for the page's object (a KPI's Now, Worst, its time, the percentile figure, a part's value) equals the reference script's value at whole percent, or at the part's own decimals
 - And it names the page's object, and no object of the synthetic demo
 - And a question that asks why the KPI moved names the reference's part as the main cause, as R-LIVE-030 states
-- And the grader scores it 2 or 3, given the question, the facts PCM sent, and key points written from the reference: the object, the level and movement, and the part where the question asks for a cause
+- And the author's rating (R-LIVE-035, T-LIVE-039b) checks the reason it gives: the object, the level and movement, and the part where the question asks for a cause. Agent E2's grader scores it 2 or 3 against key points written from the reference after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1")
 - And a fact marked "no data" (R-LIVE-028) is said to be missing, and no value is given for it
 
 Test scenarios:
-- T-LIVE-039a (lab, automated by demo/rehearse.mjs --live with tools/lab/live_reference.py and Agent E2's grader, to write). Steps: for every answer of the walk, compare its figures with the reference, then grade it. Expected: every figure equal; every score 2 or 3; one line per answer with its score and the grader's reason. A score below 2 is a type of question that fails: it goes to agent-e2's [screen_answer_check.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/screen_answer_check.yaml) with 20 wordings, by agent-e2's rule.
+- T-LIVE-039a (lab, automated by demo/rehearse.mjs --live with tools/lab/live_reference.py, to write). Steps: for every answer of the walk, compare its figures with the reference. Expected: every figure equal; one line per answer with its result. An answer with a wrong figure is a type of question that fails: it goes to agent-e2's [screen_answer_check.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/screen_answer_check.yaml) with 20 wordings, by agent-e2's rule.
 - T-LIVE-039b (lab, manual, at the M8 rehearsal). Steps: the author walks the script and rates every answer (R-LIVE-035). Expected: every rating is up; each rating down is reported with its question and answer, and treated as in 039a.
 
 ### R-LIVE-040 A failure of Agent E2 or the gateway during the demo

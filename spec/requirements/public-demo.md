@@ -40,7 +40,7 @@ Test scenarios:
 
 ### R-PUBLIC-003 Visitors can ask Agent E2 in the public demo, within limits
 
-Why: the demo shows PCM at its best when its explanations answer a visitor's own question, as isvara.io's Ask does today. A public answer that is confidently wrong works against isvara.io becoming the authority (GOAL-2), so questions open only once Agent E2 meets its accuracy limits. Ask on isvara.io already receives spam, and an open endpoint costs money on every call, so an unlimited one is a bill and an abuse route.
+Why: the demo shows PCM at its best when its explanations answer a visitor's own question, as isvara.io's Ask does today. A public answer that is confidently wrong works against isvara.io becoming the authority (GOAL-2), so questions open only on the author's word. Ask on isvara.io already receives spam, and an open endpoint costs money on every call, so an unlimited one is a bill and an abuse route.
 
 Source: the author, 2026-11-28 ("look at Ask.io today at isvara.io. It is already answering live question. That's why I said it got spam"); R-PROTECT-001 to R-PROTECT-006 in isvara's [protection.md](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/protection.md) (the limits chosen for Ask, reused here); RISK-10 (one vendor for hosting and the gateway).
 
@@ -52,7 +52,7 @@ Milestone: M3.5.
 - And the platform's flood limit, a bot check and a per-address question limit apply before any model call, set no looser than isvara.io's Ask
 - And a daily spending ceiling of its own, apart from isvara.io's, stops the model calls for the rest of the day when reached, and the visitor sees a plain notice and the stored explanations
 - And one switch closes the questions at once, leaving the rest of the demo open
-- And the switch starts closed, and opens only when Agent E2 meets the release limits of the graded answer set (DESIGN-19), or when the author says to open it; while closed, the panel shows the stored explanations and says that questions open soon
+- And the switch starts closed, and opens only when the author says to open it (the graded answer set of DESIGN-19 is after release 1.0 and gates nothing); while closed, the panel shows the stored explanations and says that questions open soon
 - And a question's text is kept no longer than isvara.io keeps Ask's, and no visitor identifier is stored
 
 Test scenarios:
