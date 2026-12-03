@@ -40,7 +40,7 @@ Test scenarios:
 
 ### R-PUBLIC-003 Visitors can ask Agent E2 in the public demo, within limits
 
-Why: the demo shows PCM at its best when its explanations answer a visitor's own question, as isvara.io's Ask does today. A public answer that is confidently wrong works against isvara.io becoming the authority (GOAL-2), so questions open only once Agent E2 meets its accuracy limits. Ask on isvara.io already receives spam, and an open endpoint costs money on every call, so an unlimited one is a bill and an abuse route.
+Why: the demo shows PCM at its best when its explanations answer a visitor's own question, as isvara.io's Ask does today. A public answer that is confidently wrong works against isvara.io becoming the authority (GOAL-2), so questions open only on the author's word. Ask on isvara.io already receives spam, and an open endpoint costs money on every call, so an unlimited one is a bill and an abuse route.
 
 Source: the author, 2026-11-28 ("look at Ask.io today at isvara.io. It is already answering live question. That's why I said it got spam"); R-PROTECT-001 to R-PROTECT-006 in isvara's [protection.md](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/protection.md) (the limits chosen for Ask, reused here); RISK-10 (one vendor for hosting and the gateway).
 

@@ -493,7 +493,7 @@ Milestone: M8, first slice.
 - And when no part lost points, the answer says no part pulled the KPI down
 
 Test scenarios:
-- T-LIVE-030a (lab, automated by tools/lab/live_reference.py and pcm/l2/tests/live.lab.test.mjs::test_agent_worst_part, to write). Data: Agent E2 on the lab VM with the gateway key. Steps: the reference script scores every part at the worst point; the page test asks the question and reads the answer. Expected: the answer names the reference's part as the main cause; when the wording differs, the automatic grader of [SCOPE-6, Agent E2 in release 1.0](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) judges it with one key point: the reference's part, named as the main cause.
+- T-LIVE-030a (lab, automated by tools/lab/live_reference.py and pcm/l2/tests/live.lab.test.mjs::test_agent_worst_part, to write). Data: Agent E2 on the lab VM with the gateway key. Steps: the reference script scores every part at the worst point; the page test asks the question and reads the answer. Expected: the answer names the reference's part as the main cause; when the wording differs, the author's rating (R-LIVE-035) judges it with one key point: the reference's part, named as the main cause. The automatic grader of [SCOPE-6, Agent E2 in release 1.0](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) can judge it after release 1.0.
 
 ## Tests and the synthetic demo
 
