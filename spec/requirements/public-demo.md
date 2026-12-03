@@ -52,7 +52,7 @@ Milestone: M3.5.
 - And the platform's flood limit, a bot check and a per-address question limit apply before any model call, set no looser than isvara.io's Ask
 - And a daily spending ceiling of its own, apart from isvara.io's, stops the model calls for the rest of the day when reached, and the visitor sees a plain notice and the stored explanations
 - And one switch closes the questions at once, leaving the rest of the demo open
-- And the switch starts closed, and opens only when Agent E2 meets the release limits of the graded answer set (DESIGN-19), or when the author says to open it; while closed, the panel shows the stored explanations and says that questions open soon
+- And the switch starts closed, and opens only when the author says to open it (the graded answer set of DESIGN-19 is after release 1.0 and gates nothing); while closed, the panel shows the stored explanations and says that questions open soon
 - And a question's text is kept no longer than isvara.io keeps Ask's, and no visitor identifier is stored
 
 Test scenarios:
