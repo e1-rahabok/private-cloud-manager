@@ -721,7 +721,7 @@ Source: SCOPE-6 ("the user always sees that Agent E2 is still working"); answer 
 Test scenarios:
 - T-E2-020a (anywhere, automated in private-cloud-manager by `pcm/core/tests/agent_e2_job.test.mjs`, to write): a fake job endpoint that counts requests and runs a job for 60 seconds; expect at most 7 reads, the stage in words, and the answer at the end.
 - T-E2-020b (anywhere, the same test): the fake stops changing `updated_at`; expect "not responding" on screen within 70 seconds.
-- isvara.io's side is [R-ASK-002](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/ask.md#r-ask-002-the-visitor-sees-agent-e2-working), in M5.
+- isvara.io's side is [R-ASK-002](https://github.com/e1-rahabok/isvara/blob/main/requirements/ask.md#r-ask-002-the-visitor-sees-agent-e2-working), in M5.
 
 ## Questions for round two
 
