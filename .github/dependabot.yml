@@ -1,12 +1,26 @@
 # Opens a pull request when a dependency or a GitHub Action has a newer release, and for every security advisory
 # (DESIGN-25 in the workspace's system design; checked by tools/workflows.py, R-WS-012).
+# Weekly; minor and patch updates of one package system arrive in one grouped pull request; a major version of a
+# package is ignored until a requirement plans it. Security updates are not grouped and not ignored: each opens at once.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 5
+    # GitHub Actions: major versions stay allowed (a new tag, low risk); minor and patch updates are grouped.
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
