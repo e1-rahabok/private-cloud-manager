@@ -821,13 +821,13 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 
 - **Date:** 2026-11-23
 - **Decision:** The Cluster Risk parts follow the Agent E2 catalog (ai-knowledge/catalog/thresholds-risk.yaml): Highest ESXi DRAM Memory Consumed is removed, and Worst ESXi active memory (tiered hosts) and Worst ESXi NVMe read latency are added, under the catalog names and limits, after swapped + zipped memory. The two memory tiering parts show only on a cluster with a tiered host; the estate has none, so a cluster shows 10 parts. PCM scenario story M-5 scores Cluster Risk from the same 10 rows. Settles the open item of D-109 (the prototype's Risk list).
-- **Reason:** The author (2026-11-23): one list of Risk parts across the adapter, Agent E2 and PCM. The extra row also stopped Agent E2 from naming the part that moved Cluster Risk: the parts did not rebuild the score (63.9 against 62.8). Now they do (62.4 against 62.4).
+- **Reason:** One list of Risk parts across the adapter, Agent E2 and PCM. The extra row also stopped Agent E2 from naming the part that moved Cluster Risk: the parts did not rebuild the score (63.9 against 62.8). Now they do (62.4 against 62.4).
 
 ## D-114 Computed values at the start of an answer
 
 - **Date:** 2026-11-23
 - **Decision:** An Agent E2 answer starts with the values its calculator computed, boxed, with no label; the text follows. The label "Computed, not written by the model" is removed. The boxes keep their look, so the exact figures stay easy to spot. Revised by D-119: no box; Agent E2's opening in plain words leads the answer.
-- **Reason:** The author (2026-11-23): Agent E2 is one solution of four parts (the agent code, the harness, the knowledge, the LLM). The label split it into "the model" and "not the model", as if the two were unrelated, and confused the reader. The figure first, then the cause, reads as one answer. Not done: Agent E2's text still repeats the figures in its first paragraph; dropping them is Agent E2's (its answer instructions).
+- **Reason:** Agent E2 is one solution of four parts (the agent code, the harness, the knowledge, the LLM). The label split it into "the model" and "not the model", as if the two were unrelated, and confused the reader. The figure first, then the cause, reads as one answer. Not done: Agent E2's text still repeats the figures in its first paragraph; dropping them is Agent E2's (its answer instructions).
 
 ## D-114 Memory Wait on the Virtual Motherboard layer
 
@@ -839,7 +839,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 
 - **Date:** 2026-11-23
 - **Decision:** The cards of a VM's two layers take the Agent E2 catalog names (thresholds-performance.yaml, VirtualMachine and Guest OS lines), as the Details parts already do: e.g. CPU Ready becomes "Peak CPU Ready among any vCPU", Run Queue "Peak vCPU run queue length", Memory Zip Swap "VM swapped + zipped memory". Context Switches has no catalog line and keeps its name. The naming rule of monitor.md changes: a sub-metric with a catalog line takes the catalog name as written there; Title Case only for other counters. Keys unchanged.
-- **Reason:** The author (2026-11-23): one name per sub-metric across the catalog, the adapter (its labels and docs) and PCM, the catalog names, since PCM already used them for the Details parts. Two names for one counter made the VM layer read as different metrics from the KPI parts and the adapter docs.
+- **Reason:** One name per sub-metric across the catalog, the adapter (its labels and docs) and PCM, the catalog names, since PCM already used them for the Details parts. Two names for one counter made the VM layer read as different metrics from the KPI parts and the adapter docs.
 
 ## D-116 Whole percent on every trend chart
 
@@ -869,7 +869,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 
 - **Date:** 2026-11-23
 - **Decision:** The object header of a cluster, an ESXi host and a VM drops the type line above the name ("CLUSTER"). The type shows as the inventory tree's icon at the left of the name; hovering over the icon or the name, or keyboard focus, pops up the type name. Other objects keep the type line.
-- **Reason:** The author (2026-11-23): the type line took a row of the header to say what the icon already says.
+- **Reason:** The type line took a row of the header to say what the icon already says.
 
 ## D-121 The Periodic Cluster Check diagram
 
@@ -881,7 +881,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 
 - **Date:** 2026-11-23
 - **Decision:** The L2 Capacity tab of a cluster is cleaner. (1) The page starts with the three Remaining cards: no "Summary" title (other objects keep it). (2) The "Key Trends" note (last 24 hours, one point every 5 minutes, worst value) is removed. (3) The "Contention now" chip and its sentence beside the verdict are removed; the verdict stays. (4) What makes up Consumption moves into a closed Details fold under the Cluster Consumption chart.
-- **Reason:** The author (2026-11-23): the title adds no information; the note is confusing because a point is not always the worst value; the chip and sentence confuse beside the verdict. The parts explain one KPI, so they sit under it, hidden until asked. Supersedes the chip in D-121 on this page; the Contention now chip stays on the group and NOC views.
+- **Reason:** The title adds no information; the note is confusing because a point is not always the worst value; the chip and sentence confuse beside the verdict. The parts explain one KPI, so they sit under it, hidden until asked. Supersedes the chip in D-121 on this page; the Contention now chip stays on the group and NOC views.
 
 ## D-123 Deletion of an Agent E2 conversation
 
