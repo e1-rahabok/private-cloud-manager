@@ -116,7 +116,7 @@ def ask_service(url: str, question: str, facts: dict, role: str, timeout: int = 
     turns: a clarifying round, [first question, Agent E2's questions, the reply]; the facts go with the first.
     history: every earlier turn of the current topic, [{question, answer}], oldest first, uncut (D-128, D-129).
     topic_choice: auto (Agent E2 decides whether the question continues the topic), new or continue (the person chose).
-    Returns {type, content, questions, files_read, lead, computed, model, knowledge_commit, source}. lead: the opening the
+    Returns {type, content, questions, sources, lead, computed, model, knowledge_commit, source}. lead: the opening the
     person reads first, in plain words (D-119); computed: the calculator's lines, kept for review, not shown.
     source: service; model_unavailable (the service answered 502: its model cannot be reached); unavailable (no service)."""
     body = {"question": question, "facts": facts, "role": role}
@@ -129,15 +129,15 @@ def ask_service(url: str, question: str, facts: dict, role: str, timeout: int = 
     try:
         out = _post_raw(url.rstrip("/") + "/v1/answer", body, timeout)
         return {"content": out.get("content") or "", "lead": out.get("lead") or "", "questions": out.get("questions", []), "type": out.get("type"),
-                "files_read": out.get("files_read", []), "computed": out.get("computed", []), "topic": out.get("topic"),
+                "sources": out.get("sources") or [], "computed": out.get("computed", []), "topic": out.get("topic"),
                 "model": out.get("model"), "knowledge_commit": out.get("knowledge_commit"), "usage": out.get("usage") or {},
                 "source": "service"}
     except urllib.error.HTTPError as e:
         # The service answered, but its model did not (502): say which part is down (frame.md, Agent E2 panel).
-        return {"type": None, "content": "", "questions": [], "files_read": [], "lead": "", "computed": [], "model": None,
+        return {"type": None, "content": "", "questions": [], "sources": [], "lead": "", "computed": [], "model": None,
                 "knowledge_commit": None, "source": "model_unavailable" if e.code == 502 else "unavailable"}
     except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError):
-        return {"type": None, "content": "", "questions": [], "files_read": [], "lead": "", "computed": [], "model": None,
+        return {"type": None, "content": "", "questions": [], "sources": [], "lead": "", "computed": [], "model": None,
                 "knowledge_commit": None, "source": "unavailable"}
 
 

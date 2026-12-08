@@ -34,7 +34,7 @@ class FakeService:
         self.calls.append((url, body))
         self.secret_seen.append(os.environ.get("PCM_AGENT_E2_SECRET"))
         if url.endswith("/v1/answer"):
-            return {"type": "answer", "content": "Fine.", "lead": "", "questions": [], "files_read": [], "model": "fake",
+            return {"type": "answer", "content": "Fine.", "lead": "", "questions": [], "sources": [], "model": "fake",
                     "knowledge_commit": "abc1234", "usage": {"prompt_tokens": self.tokens[0], "completion_tokens": self.tokens[1]}}
         return {"continues": True, "by": "model"}
 
