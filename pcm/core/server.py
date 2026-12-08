@@ -47,7 +47,6 @@ def page_file(path: str) -> Path | None:
 def route(path: str, query: dict):
     now = generator.parse_now(query.get("now", [None])[0])
     enable = tuple(s for s in query.get("enable", [""])[0].split(",") if s)
-    ds = generator.generate(now, enable=enable)
     parts = [p for p in path.split("/") if p]
     if parts[:2] == ["api", "noc"]:
         return noc_get(parts[2:], now, enable)
@@ -64,6 +63,7 @@ def route(path: str, query: dict):
         return capacity_get(parts[2:], now, enable, query)
     if parts[:2] != ["api", "exec"]:
         return None
+    ds = generator.generate(now, enable=enable)  # only the Executive page reads it (R-PUBLIC-005)
     rest = parts[2:]
     if rest == ["summary"]:
         return api.summary(ds)

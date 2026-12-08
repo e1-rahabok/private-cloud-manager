@@ -91,8 +91,9 @@ def _hits(enable: tuple, now_iso: str) -> dict:
             hs.append((end - 400 * 86400, end, round(v["base"], 1)))
         elif vm1h.get(vid, 100) < GREEN:  # a PCM scenario story plants it now
             hs.append((end - 3600, end, round(vm1h[vid], 1)))
+        hit_state = X.h_state(vid, "hit")
         for d in range(MODELLED_DAYS):
-            if X._h(vid, "hit", d) >= p:
+            if X.h_tail(hit_state, d) >= p:
                 continue
             s = end - (d + 1) * 86400 + X._h(vid, "at", d) * 86400
             e = s + (5 + 15 * X._h(vid, "dur", d)) * 60

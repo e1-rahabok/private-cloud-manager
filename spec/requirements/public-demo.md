@@ -79,3 +79,28 @@ Test scenarios:
 - T-PUBLIC-004a (anywhere, automated by [test_public.py](../../pcm/core/tests/test_public.py)): started in public mode, PCM's route list holds no live route; started in lab mode, it holds every route it holds today.
 - T-PUBLIC-004b (anywhere, automated by [test_public.py](../../pcm/core/tests/test_public.py)): public mode with a VCF Operations setting present exits at start with an error that names the setting.
 - T-PUBLIC-004c (anywhere, page tests of every workspace, run in [tests.yml](../../.github/workflows/tests.yml)): in lab mode, every page test of the synthetic demo passes unchanged.
+
+### R-PUBLIC-005 The L2 Monitor opens within 3 seconds on first load
+
+Why: the L2 Platform engineer's Monitor showed "Loading…" for several seconds on first open, the slowest screen of the demo. A visitor who waits that long leaves. The wait is server work, not download: each answer is 10 to 71 KB. A cold open scored 27,878 virtual machines, and measured 7.8 seconds in a fresh process on the build machine before this change. It corrects the public demo, built in an earlier milestone, in the open one (DESIGN-21).
+
+Source: DESIGN-32 (the public demo); the author, 2026-12-08 ("This part of PCM is the slowest. It says it is loading for a few seconds"; "Start those fixes as a spec-and-build change").
+
+Milestone: M4.
+
+- Given the L2 Monitor opened with no clock in the address, in a process that has served nothing yet
+- When the page asks for the inventory tree and then the estate's Summary tab
+- Then both answers are ready within 3 seconds in total, measured in the server, on the build machine
+- And the clock the server uses when none is given is the start of the current 5-minute collection cycle, so every call of one visit shares one clock and one set of scores
+- And the specification files are checked for a change at most once a second, not once for each virtual machine scored, and a request that arrives while the first parse runs waits for it
+- And the synthetic data of one clock is made once, and the Executive page alone asks for it
+- And no figure, name or status the page shows changes: a clock pinned in the address gives the same answers as before
+
+Test scenarios:
+- T-PUBLIC-005a (anywhere, automated by [test_first_load.py](../../pcm/l2/tests/test_first_load.py), run by [time_l2_first_load.py](../../tools/time_l2_first_load.py)): a fresh process answers the tree and the Summary with no clock in under 3 seconds in total. Without this change the same run takes 7.8 seconds, so the test fails.
+- T-PUBLIC-005b (anywhere, the same test file): the unpinned clock has no seconds and a minute divisible by 5; a pinned clock is used as given.
+- T-PUBLIC-005c (anywhere, the same test file): 1,000 calls for the specification, one second apart at most, look at no file.
+- T-PUBLIC-005g (anywhere, the same test file): 16 threads asking for the specification at once in a fresh process all get it, three times in a row.
+- T-PUBLIC-005d (anywhere, the same test file): the data of one clock is the same object when asked twice, and another object for another set of scenario stories.
+- T-PUBLIC-005e (anywhere, the existing unit tests and page tests of every workspace, run in [tests.yml](../../.github/workflows/tests.yml)): they pass unchanged, which shows no figure moved.
+- T-PUBLIC-005f (anywhere, by hand against the Vercel demo): the first open of the L2 Monitor shows its figures in under 3 seconds. Not run before this change: the demo's address answers a bot check to every automated client, so the time is read from the Vercel runtime logs or by the author's browser (see the pull request).

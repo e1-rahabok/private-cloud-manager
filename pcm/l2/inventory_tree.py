@@ -29,12 +29,37 @@ APPLIANCE_NAMES = {"vcenter-mgmt": "vCenter (management)", "vcenter-wld": "vCent
                    "vcf-automation": "VCF Automation"}
 
 
+_FNV_PRIME = 16777619
+_FNV_START = 2166136261
+_PREFIX: dict = {}
+
+
+def _fnv(x: int, data: bytes) -> int:
+    for p in data:
+        x = ((x ^ p) * _FNV_PRIME) & 0xFFFFFFFF
+    return x
+
+
 def _h(*parts) -> float:
-    """A stable number in [0, 1) from its parts: cheap, deterministic noise."""
-    x = 2166136261
-    for p in "|".join(map(str, parts)).encode():
-        x = ((x ^ p) * 16777619) & 0xFFFFFFFF
-    return x / 4294967296.0
+    """A stable number in [0, 1) from its parts: cheap, deterministic noise.
+
+    The state after the first part and its separator is kept, because the same object asks hundreds of times (R-PUBLIC-005)."""
+    first = str(parts[0])
+    x = _PREFIX.get(first)
+    if x is None:
+        x = _PREFIX[first] = _fnv(_FNV_START, (first + "|").encode()) if len(parts) > 1 else None
+    if len(parts) == 1:
+        return _fnv(_FNV_START, first.encode()) / 4294967296.0
+    return _fnv(x, "|".join(map(str, parts[1:])).encode()) / 4294967296.0
+
+
+def h_state(*parts) -> int:
+    """The state of _h after its parts and the separator: _h_tail(h_state(a, b), c) equals _h(a, b, c). For a loop over one last part."""
+    return _fnv(_FNV_START, ("|".join(map(str, parts)) + "|").encode())
+
+
+def h_tail(state: int, last) -> float:
+    return _fnv(state, str(last).encode()) / 4294967296.0
 
 
 def active_scenario_stories(enable=()) -> dict:
