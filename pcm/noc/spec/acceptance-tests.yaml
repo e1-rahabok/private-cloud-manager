@@ -179,7 +179,7 @@ page:
     rule: >
       Every desk page shows the Agent E2 mark in the top bar; the wall has none. Each Performance tile, the cluster drill-down, each
       alert row and each SOP step has a mark. A mark opens the panel on the right: the content is pushed, not covered. With the service
-      running, an answer has a closed "Sources (n)" control; an answer that keeps an avoided word shows "Agent E2's answer used words that are not used on
+      running, an answer has a closed "Sources (n)" control, n counting the files it cites, and an answer that cites none shows "No sources"; an answer that keeps an avoided word shows "Agent E2's answer used words that are not used on
       this screen" and no answer text. No avoided word appears in the panel in any state.
     decisions: [D-098, D-099]
 

@@ -25,7 +25,7 @@ const stub = createServer((req, res) => {
     const body = JSON.parse(b || '{}'); E2_SEEN.push(body);
     // A question about the villain gets an L2 word, twice: the panel must not show it.
     const content = /villain/i.test(body.question.split('\n')[0]) ? 'The villain fr-bat-017 drives CPU Ready up.' : 'FR-S-02 scores 22 out of 100: its VMs wait [sp5-framework/performance/cluster-performance]. The SOP says to find the villain and escalate a production one [vsphere/a/b, vsphere/c/d]. Keep [1] and [optional]. [arithmetic_calculator.py: 5 / 2 = 2.5]';
-    send({ type: 'answer', content, questions: [], files_read: ['sp5-framework/performance/cluster-performance'], computed: [], model: 'stub-model', knowledge_commit: 'abc1234' });
+    send({ type: 'answer', content, questions: [], sources: [{ id: 'sp5-framework/performance/cluster-performance', title: 'Cluster Performance' }], computed: [], model: 'stub-model', knowledge_commit: 'abc1234' });
   });
 });
 await new Promise(r => stub.listen(E2_PORT, '127.0.0.1', r));

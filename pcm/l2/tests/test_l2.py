@@ -348,7 +348,7 @@ class Troubleshoot(Base):
         e = t["expect"]
         def fake(url, body, timeout):
             seen.clear(); seen.update(body)
-            return {"type": "answer", "content": "Not a shortage on fr-svc-5526; check fr-esx-218.", "files_read": ["guest-os/cpu/metrics/run-queue"],
+            return {"type": "answer", "content": "Not a shortage on fr-svc-5526; check fr-esx-218.", "sources": [{"id": "guest-os/cpu/metrics/run-queue", "title": "Run Queue"}],
                     "lead": "Run queue is 1.5 threads waiting.", "computed": ["0.38 per vCPU"], "model": "m", "knowledge_commit": "abc"}
         g = t["given"]["metric"]
         ctx = {"kind": "metric", "object": g["object"], "pillar": g["pillar"], "window": g["window"], "layer": g["layer"], "metric": g["metric"],
@@ -357,6 +357,8 @@ class Troubleshoot(Base):
             code, out = A.ask(NOW, {"question": "Is it a problem?", "context": ctx})
         self.assertEqual(code, 200)
         self.assertEqual(out["lead"], "Run queue is 1.5 threads waiting.")  # D-119: the opening reaches the panel
+        self.assertEqual(out["sources"], [{"id": "guest-os/cpu/metrics/run-queue", "title": "Run Queue"}])  # R-E2-016: the cited files
+        self.assertNotIn("files_read", out)  # the files read are not passed on
         facts = seen["facts"]
         m = facts["asked_about_metric"]
         keys = set(facts) | set(m) | set(facts["object"]) | {"metric" if m.get("name") else None, "layer_status" if facts.get("layer_status") else None,

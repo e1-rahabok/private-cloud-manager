@@ -179,7 +179,7 @@ class AgentE2(unittest.TestCase):
         answers, seen = iter(g["model_answers"]), []
         def fake(url, body, timeout):
             seen.append(body)
-            return {"type": "answer", "content": next(answers), "files_read": ["x"], "computed": [], "model": "m"}
+            return {"type": "answer", "content": next(answers), "sources": [{"id": "x", "title": "X"}], "computed": [], "model": "m"}
         with mock.patch.object(agent_e2, "_post_raw", fake):
             code, out = agent_e2_panel.ask(self.nd, {"question": "Why is it red?", "context": g["cluster"]})
         self.assertEqual((code, out["source"]), (200, e["clean_answer"]["source"]))

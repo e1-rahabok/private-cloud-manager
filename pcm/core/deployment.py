@@ -232,7 +232,7 @@ def limits() -> PublicLimits:
 
 def notice(key: str) -> dict:
     """The body the panel shows in place of an answer: a plain notice and the stored explanations (R-PUBLIC-003)."""
-    return {"type": None, "content": "", "questions": [], "files_read": [], "lead": "", "computed": [], "model": None,
+    return {"type": None, "content": "", "questions": [], "sources": [], "lead": "", "computed": [], "model": None,
             "knowledge_commit": None, "source": "closed", "reason": key, "notice": NOTICES[key]}
 
 

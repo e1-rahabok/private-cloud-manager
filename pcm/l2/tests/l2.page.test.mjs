@@ -36,11 +36,11 @@ const stub = createServer((req, res) => {
       return send(topic);
     }
     E2_SEEN.push(body);
-    if (!body.turns && /which counter/i.test(body.question)) return send({ type: 'clarify', content: '', questions: ['Do you mean the Guest OS Run Queue or the VM CPU Ready?'], files_read: [], computed: [], model: 'stub-model', knowledge_commit: 'abc1234' });
+    if (!body.turns && /which counter/i.test(body.question)) return send({ type: 'clarify', content: '', questions: ['Do you mean the Guest OS Run Queue or the VM CPU Ready?'], sources: [], computed: [], model: 'stub-model', knowledge_commit: 'abc1234' });
     // Agent E2 writes its opening as one bullet per KPI when the facts hold several (D-119).
     const kpis = (body.facts && body.facts.kpis) || [];
     const lead = kpis.length > 1 ? kpis.map(k => `- ${k.label || k.name} stayed within its normal movement.`).join('\n') : 'Peak vCPU run queue length is 1.5 threads waiting, 0.38 per vCPU.';
-    const out = { type: 'answer', content: E2_ANSWER, questions: [], files_read: ['guest-os/cpu/metrics/run-queue', 'vsphere/technology/cpu/metrics/vm/ready'], lead, computed: ['0.38 per vCPU × 4 vCPU = 1.5 threads waiting'], topic: old ? undefined : topic, model: 'stub-model', knowledge_commit: 'abc1234' };
+    const out = { type: 'answer', content: E2_ANSWER, questions: [], sources: [{ id: 'guest-os/cpu/metrics/run-queue', title: 'Run Queue' }, { id: 'vsphere/technology/cpu/metrics/vm/ready', title: 'CPU Ready' }], files_read: ['a', 'b', 'c', 'd', 'e', 'f'], lead, computed: ['0.38 per vCPU × 4 vCPU = 1.5 threads waiting'], topic: old ? undefined : topic, model: 'stub-model', knowledge_commit: 'abc1234' };
     // A slow answer, so the test can flip the topic while it is written (D-130).
     if (/slowly/i.test(body.question || '') && ch === 'continue') return setTimeout(() => send(out), 3000);
     send(out);
@@ -352,7 +352,7 @@ try {
   const srcClosed = await page.$eval('#e2 .e2src details', d => !d.open) && !(await page.isVisible('#e2 .srcchip'));
   await page.click('#e2 .e2src summary');
   const srcOpened = await page.isVisible('#e2 .srcchip');
-  const chips = (await page.$$('#e2 .srcchip')).length, boxes = (await page.$$('#e2 .e2computed, #e2 .box')).length;
+  const chipTitles = await page.$$eval('#e2 .srcchip', cs => cs.map(c => c.textContent.trim())), chips = chipTitles.length, boxes = (await page.$$('#e2 .e2computed, #e2 .box')).length;
   // D-119: the opening comes first, as one paragraph in the text's own style, no box; the calculator's lines are not shown.
   const leadOk = await page.$eval('#e2 .e2a', a => { const l = a.querySelector('.e2lead'), p = l && l.firstElementChild; return !!l && a.firstElementChild === l && l.children.length === 1 && p.tagName === 'P' && /^Peak vCPU run queue length is 1\.5/.test(p.textContent)
     && [l, p].every(e => getComputedStyle(e).borderTopStyle === 'none' && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') && !a.textContent.includes('×'); });
@@ -366,7 +366,7 @@ try {
   const focusBack = await page.evaluate(() => document.activeElement && document.activeElement.id);
   check('LPG-20', e2utils[0] === 'e2top' && e2utils.slice(1).join() === 'Rules,Calendar' && findRows.length > 0 && findRows.every(Boolean) && noExplain && marksOk
     && chartRight <= panelBox.x && folded && outlined && /fr-svc-5526/.test(ctx) && /Performance/.test(ctx) && /Last 24 hours/.test(ctx) && nSugg >= 1 && nSugg <= 3
-    && srcLabel === 'Sources (2)' && srcClosed && srcOpened && chips === 2 && boxes === 0 && leadOk && objLinks.includes('fr-esx-218') && foot.includes('recorded in the action history') && sentFacts.role === 'l2' && sentFacts.facts.asked_about_metric.name === 'Peak vCPU run queue length'
+    && srcLabel === 'Sources (2)' && srcClosed && srcOpened && chips === 2 && chipTitles.join() === 'Run Queue,CPU Ready' && !/\b6\b/.test(srcLabel) && boxes === 0 && leadOk && objLinks.includes('fr-esx-218') && foot.includes('recorded in the action history') && sentFacts.role === 'l2' && sentFacts.facts.asked_about_metric.name === 'Peak vCPU run queue length'
     && stillOpen && /Capacity/.test(ctx2) && closed && focusBack === 'e2top',
     `${e2utils}; ${findRows.length} findings marked; ${marks.length} metric marks; chart right ${Math.round(chartRight)} <= panel ${Math.round(panelBox.x)}; ${ctx}; ${nSugg} suggestions; ${chips} sources; links ${objLinks}; then ${ctx2}; focus ${focusBack}`);
 
