@@ -28,7 +28,7 @@ Options, in the page URL or on the API:
 
 | Parameter | Effect |
 |---|---|
-| `now=2026-10-19T10:05:00+08:00` | Fix the clock (D-067). Omitted: the present time. |
+| `now=2026-10-19T10:05:00+08:00` | Fix the clock (D-067). Omitted: the start of the present 5-minute cycle (R-PUBLIC-005). |
 | `enable=E-7` | Switch on an optional PCM scenario story, here Europe's VCF Operations going stale. |
 | `screen=fast` | Wall only: show one screen without rotating, for a wall with one display per screen (D-041). |
 | `rotate=5` | Wall only, prototype and test: rotate every 5 seconds instead of 60. |

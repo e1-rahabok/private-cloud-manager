@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 import random
 import re
+import time
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -27,10 +29,17 @@ RESOURCES = ("compute", "memory", "storage")
 
 SPEC_FILES = ("demo-data/estate.yaml", "demo-data/scenario-stories.yaml", "catalog/settings.yaml", "catalog/thresholds.yaml", "catalog/standards.yaml")
 _SPEC_CACHE: dict = {}
+SPEC_CHECK_SECONDS = 1.0  # the files are looked at again at most this often (R-PUBLIC-005)
 
 
 def load_spec() -> dict:
-    """The specification files, parsed once and read again only when a file changes. Callers must not change the result."""
+    """The specification files, parsed once and read again only when a file changes. Callers must not change the result.
+
+    The files' times are checked at most once a second: a page asks for the specification once for each VM it scores (R-PUBLIC-005)."""
+    checked = _SPEC_CACHE.get("checked")
+    if checked is not None and time.monotonic() - checked < SPEC_CHECK_SECONDS:
+        return _SPEC_CACHE["value"]
+    _SPEC_CACHE["checked"] = time.monotonic()
     key = tuple((SPEC / p).stat().st_mtime_ns for p in SPEC_FILES)
     if _SPEC_CACHE.get("key") != key:
         def y(p):
@@ -40,6 +49,11 @@ def load_spec() -> dict:
                                            "thresholds": y("catalog/thresholds.yaml")["thresholds"],
                                            "standards": y("catalog/standards.yaml")["standards"]})
     return _SPEC_CACHE["value"]
+
+
+def _spec_version() -> tuple:
+    load_spec()
+    return _SPEC_CACHE["key"]
 
 
 def rel(expr: str, now: datetime) -> datetime:
@@ -53,9 +67,14 @@ def rel(expr: str, now: datetime) -> datetime:
     return now + timedelta(**{unit: n})
 
 
+COLLECTION_CYCLE_MINUTES = 5  # the cycle of the data PCM shows (E-7 can set another for one region)
+
+
 def parse_now(value: str | None) -> datetime:
+    """The pinned clock, or the present time at the start of the collection cycle, so that the page's calls in one cycle share one clock and one set of cached scores (R-PUBLIC-005)."""
     if not value:
-        return datetime.now(timezone.utc).replace(microsecond=0)
+        t = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+        return t.replace(minute=t.minute - t.minute % COLLECTION_CYCLE_MINUTES)
     dt = datetime.fromisoformat(value)
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
@@ -77,6 +96,12 @@ def series(rng: random.Random, now: datetime, days: int, step_hours: int, level:
 
 
 def generate(now: datetime, seed: int = 7, enable: tuple = ()) -> dict:
+    """The synthetic data for one clock, made once for each clock, seed and set of scenario stories. Callers must not change the result (R-PUBLIC-005)."""
+    return _generate(now, seed, tuple(enable), _spec_version())
+
+
+@lru_cache(maxsize=8)
+def _generate(now: datetime, seed: int, enable: tuple, spec_version: tuple) -> dict:
     spec = load_spec()
     est, scenario_stories, st = spec["estate"], spec["scenario_stories"]["scenario_stories"], spec["settings"]
     bg = spec["scenario_stories"]["background"]
