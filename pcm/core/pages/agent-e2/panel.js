@@ -80,8 +80,10 @@ const E2Panel = (() => {
     // The calculator's own lines (computed) stay in the response for review and are not shown.
     const lead = a.lead ? `<div class="e2lead">${linkify(a.lead, a.links)}</div>` : '';
     const asks = a.type === 'clarify' && a.questions && a.questions.length ? `<div class="e2asks"><div class="lbl">Agent E2 asks</div><ul>${a.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul><p class="muted">Your next question is the reply.</p></div>` : '';
-    // Sources (D-099): a closed control with the number of files; one click opens the chips.
-    const src = a.files_read && a.files_read.length ? `<div class="e2src"><details><summary>Sources (${a.files_read.length})</summary><div class="srcchips">${a.files_read.map(f => `<span class="srcchip" title="Knowledge file">${esc(f)}</span>`).join('')}</div></details></div>` : '';
+    // Sources (D-099, R-E2-016): the files the answer cites, behind a closed control with their number; one click opens the
+    // chips, by title. An answer that cites none says so. The files Agent E2 read are not shown, and not counted.
+    const cited = Array.isArray(a.sources) ? a.sources : [];
+    const src = cited.length ? `<div class="e2src"><details><summary>Sources (${cited.length})</summary><div class="srcchips">${cited.map(f => `<span class="srcchip" title="${esc(f.id)}">${esc(f.title || f.id)}</span>`).join('')}</div></details></div>` : a.type === 'answer' ? '<div class="e2src e2nosrc">No sources</div>' : '';
     return `<div class="e2a">${lead}${a.content ? linkify(a.content, a.links) : ''}${asks}${src}${H.answerExtra ? H.answerExtra(a) : ''}${foot}</div>`;
   }
   // D-130: the topic decision, shown while the answer is written, with the one button to flip it at once.

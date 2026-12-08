@@ -43,6 +43,7 @@
 .srcchip { display: inline-block; margin: 0 6px 6px 0; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* Sources (D-099): closed by default; the summary is the control. */
 .e2src { margin: 10px 0 4px; }
+.e2nosrc { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
 .e2src summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 2px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
 .e2src summary::-webkit-details-marker { display: none; }
 .e2src summary::before { content: "\25B8"; font-size: 10px; }

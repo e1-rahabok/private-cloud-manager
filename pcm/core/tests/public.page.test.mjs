@@ -19,7 +19,7 @@ const fake = createServer((req, res) => {
     if (req.url === '/v1/topic') return send({ continues: false, by: 'first' });
     if (req.url === '/v1/suggest') return send({ questions: ['Why is Cluster Performance low?'], situation: null });
     seen.push({ url: req.url, auth: req.headers.authorization || null, body });
-    send({ type: 'answer', content: 'Fine.', lead: 'A short opening.', questions: [], files_read: [], model: 'fake-model', knowledge_commit: 'abc1234', usage: { prompt_tokens: 100, completion_tokens: 50 } });
+    send({ type: 'answer', content: 'Fine.', lead: 'A short opening.', questions: [], sources: [], model: 'fake-model', knowledge_commit: 'abc1234', usage: { prompt_tokens: 100, completion_tokens: 50 } });
   });
 });
 await new Promise(r => fake.listen(E2_PORT, '127.0.0.1', r));
@@ -67,6 +67,7 @@ try {
   const answerText = await p3.innerText('#e2 .e2a');
   const html = await p3.content();
   const asked = seen.filter(s => s.url === '/v1/answer');
+  check('T-E2-016d-empty', /no sources/i.test(await p3.innerText('#e2 .e2a')) && !(await p3.$('#e2 .e2src details')) && !/Sources \(0\)|0 sources/i.test(answerText), 'an answer that cites no file shows No sources');
   check('T-PUBLIC-001a-note', /written by AI from a knowledge base that is still being reviewed/i.test(answerText), answerText.slice(0, 80));
   check('T-PUBLIC-003a', asked.length === 1 && asked.every(s => s.auth === 'Bearer demo-secret') && !/demo-secret|vck_|VCFOPS/i.test(html)
     && !JSON.stringify(asked.map(s => s.body)).match(/vcfops|\/live\//i));

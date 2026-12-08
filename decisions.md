@@ -736,7 +736,7 @@ Every decision, with a link to its block. The workspace's [tools/spec_check.py](
 ## D-099 Answer sources in the Agent E2 panel
 
 - **Date:** 2026-11-22
-- **Decision:** In the Agent E2 panel an answer shows its sources behind a closed control, "Sources (n)", where n is the number of knowledge files it read. One click opens the list as chips. Applies to L2 and the NOC desk. Refines D-097 ("answers with its sources"): the sources are still there, one click away.
+- **Decision:** In the Agent E2 panel an answer shows its sources behind a closed control, "Sources (n)", where n is the number of knowledge files it read. Changed 2026-12-08: n is the number of files the answer cites, and an answer that cites none shows "No sources" (frame.md). One click opens the list as chips. Applies to L2 and the NOC desk. Refines D-097 ("answers with its sources"): the sources are still there, one click away.
 - **Reason:** An answer reads 10 or more knowledge files. Showing them all as chips crowded a 400 px panel and pushed the answer and the footer out of sight. The file list is for checking an answer, not for reading it.
 
 ## D-100 KPI over time on Performance and Capacity tabs
