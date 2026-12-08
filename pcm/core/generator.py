@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import random
 import re
+import threading
 import time
 from functools import lru_cache
 from datetime import datetime, timedelta, timezone
@@ -29,6 +30,7 @@ RESOURCES = ("compute", "memory", "storage")
 
 SPEC_FILES = ("demo-data/estate.yaml", "demo-data/scenario-stories.yaml", "catalog/settings.yaml", "catalog/thresholds.yaml", "catalog/standards.yaml")
 _SPEC_CACHE: dict = {}
+_SPEC_LOCK = threading.Lock()
 SPEC_CHECK_SECONDS = 1.0  # the files are looked at again at most this often (R-PUBLIC-005)
 
 
@@ -38,6 +40,17 @@ def load_spec() -> dict:
     The files' times are checked at most once a second: a page asks for the specification once for each VM it scores (R-PUBLIC-005)."""
     checked = _SPEC_CACHE.get("checked")
     if checked is not None and time.monotonic() - checked < SPEC_CHECK_SECONDS:
+        return _SPEC_CACHE["value"]  # "checked" is set only after "value" is stored, under the lock
+    with _SPEC_LOCK:  # the server answers on several threads; the first parse must finish before any other reads
+        key = tuple((SPEC / p).stat().st_mtime_ns for p in SPEC_FILES)
+        if _SPEC_CACHE.get("key") != key:
+            def y(p):
+                return yaml.safe_load((SPEC / p).read_text())
+            settings = {k: v["default"] for k, v in y("catalog/settings.yaml")["settings"].items()}
+            _SPEC_CACHE.update(key=key, value={"estate": y("demo-data/estate.yaml"), "scenario_stories": y("demo-data/scenario-stories.yaml"), "settings": settings,
+                                               "thresholds": y("catalog/thresholds.yaml")["thresholds"],
+                                               "standards": y("catalog/standards.yaml")["standards"]})
+        _SPEC_CACHE["checked"] = time.monotonic()
         return _SPEC_CACHE["value"]
     _SPEC_CACHE["checked"] = time.monotonic()
     key = tuple((SPEC / p).stat().st_mtime_ns for p in SPEC_FILES)

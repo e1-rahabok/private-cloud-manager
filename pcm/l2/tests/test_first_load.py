@@ -37,6 +37,21 @@ class FirstLoad(unittest.TestCase):
             for _ in range(1000):
                 generator.load_spec()
 
+    def test_many_threads_in_a_fresh_process(self):
+        """T-PUBLIC-005g: the first calls of a cold server, on 16 threads at once, all get the specification."""
+        code = ("import sys, threading; sys.path.insert(0, %r)\n"
+                "from pcm.core import generator\n"
+                "bad = []\n"
+                "def go():\n"
+                "    try: generator.load_spec()['estate']\n"
+                "    except BaseException as e: bad.append(repr(e))\n"
+                "ts = [threading.Thread(target=go) for _ in range(16)]\n"
+                "[t.start() for t in ts]; [t.join() for t in ts]\n"
+                "print(len(bad), bad[:1])\n") % str(ROOT)
+        for _ in range(3):
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT)
+            self.assertTrue(r.stdout.startswith("0 "), r.stdout + r.stderr)
+
     def test_same_clock_gives_the_same_data_once(self):
         """T-PUBLIC-005d"""
         from pcm.core import generator
