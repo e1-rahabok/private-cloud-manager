@@ -30,17 +30,28 @@ class FlowReferences(unittest.TestCase):
 
     def test_right_references_pass(self):
         for text in ('flow: "vm-slow, step 2.1"', '"flow": "vm-slow, steps 2.1 and 2.1.1"', 'flow: "vm-slow"',
-                     "step 2.1.1 of Agent E2's `vm-slow` flow", "Agent E2's `vm-slow` flow, step 2.1: read"):
-            self.assertEqual(len(check.references(text)), 1, text)
+                     "step 2.1.1 of Agent E2's `vm-slow` flow", "Agent E2's `vm-slow` flow, step 2.1: read",
+                     'flow: "vm-slow, step 2.1: the Guest OS"', "step 2.1 of the `vm-slow` flow", "A complaint starts at `vm-slow`.",
+                     'note: "for example vm-slow"'):
+            found, unread = check.references(text)
+            self.assertEqual((len(found), unread), (1, []), text)
             self.assertEqual(check.problems(text, self.flows), [], text)
 
     def test_wrong_references_fail(self):
         for text in ('flow: "vm-slow, step 4"', 'flow: "vm-slow, step 4: storage"', '"flow": "vm-slow, steps 2.1 to 2.7"',
-                     'flow: "vnic-rx-drops"', "step 1 of Agent E2's vm-slow flow", "Agent E2's `vm-slow` flow, step 3: several"):
+                     'flow: "vnic-rx-drops"', "step 1 of Agent E2's vm-slow flow", "Agent E2's `vm-slow` flow, step 3: several",
+                     "step 4 of the `vm-slow` flow", "A complaint starts at `vm-is-slow`.", 'note: "for example old-slow"'):
             self.assertEqual(len(check.problems(text, self.flows)), 1, text)
 
-    def test_a_sentence_is_no_flow(self):
-        self.assertEqual(check.references('flow: "NOC escalates inc-fr-s-02 (NOC page or API)"'), [])
+    def test_a_field_in_another_form_fails(self):
+        for value in ("vm-slow step 4", "vm-slow step 2.1", "vm-slow (step 4)", "vm-slow, Step 4", "vm-slow, steps 3.1-3.9",
+                      "vm-slow, step 2.1 and vm-cpu-slow, step 9.9", "step 2.1 of vm-slow", "the CPU flow", ""):
+            for text in (f'{{ id: a, flow: "{value}" }}', f'"flow": "{value}"', f"flow='x', 'flow': '{value}'"):
+                self.assertEqual(len(check.problems(text, self.flows)), 1, text)
+        self.assertEqual(len(check.problems('    flow: "vm-slow step 4"', self.flows)), 1)
+
+    def test_the_sentence_of_a_story_is_no_flow(self):
+        self.assertEqual(check.references('  - id: a\n    flow: "NOC escalates inc-fr-s-02 (NOC page or API)"'), ([], []))
 
 
 if __name__ == "__main__":

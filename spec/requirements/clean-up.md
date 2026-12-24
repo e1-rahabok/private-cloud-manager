@@ -91,5 +91,5 @@ Source: D-089 (Agent E2 proposes the links of a case from its flows); the review
 
 Test scenarios:
 - T-REPO-015a (anywhere, automated by [tools/check_flow_references.py](../../tools/check_flow_references.py), in PCM's CI): every flow and step that PCM names exists in agent-e2.
-- T-REPO-015b (anywhere, automated by [tools/test_check_flow_references.py](../../tools/test_check_flow_references.py)): a flow that does not exist, a step that the flow does not have, and an old number such as "step 4" each fail the check.
+- T-REPO-015b (anywhere, automated by [tools/test_check_flow_references.py](../../tools/test_check_flow_references.py)): a flow that does not exist, a step that the flow does not have, an old number such as "step 4", and a `flow` field in a form that the check cannot read each fail the check.
 - T-REPO-015c (anywhere, manual by QA): for each changed reference, QA reads the step in Agent E2 and the cause in PCM; expect the step to look for that cause.

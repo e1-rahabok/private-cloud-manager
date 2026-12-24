@@ -3,8 +3,10 @@
 
     python3 tools/check_flow_references.py [--agent-e2 ../agent-e2]
 
-Reads the `flow` fields of the demo data and the code, such as "vm-slow, step 3.3", and the sentences of the documents, such as
-"step 2.1 of Agent E2's `vm-slow` flow" and "`cluster-slow` flow, step 3.1". A flow is a file of agent-e2's ai-knowledge/, named
+Reads three forms. (1) The `flow` field of a chain link in the demo data and the code: "vm-slow", "vm-slow, step 3.3",
+"vm-slow, steps 3.1 to 3.3" or "vm-slow, step 3.3: storage". Any other value is a problem. (2) A sentence that names a flow and a
+step: "step 2.1 of Agent E2's `vm-slow` flow", "`cluster-slow` flow, step 3.1". (3) Every other name that ends in -slow, because the
+object and technology flows of Agent E2 end so. A flow is a file of agent-e2's ai-knowledge/, named
 without its folder. Its steps are the numbers at the start of a line in its Checks section.
 Exit 0: pass. Exit 1: a problem. Exit 2: agent-e2 cannot be read, so nothing was checked.
 """
@@ -19,18 +21,34 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = ("pcm/**/*.py", "pcm/**/*.js", "pcm/**/*.yaml", "pcm/**/*.md", "spec/**/*.md", "*.md")
 FLOW = r"[a-z0-9]+(?:-[a-z0-9]+)+"
 NUMBERS = r"\d+(?:\.\d+)*(?:(?:, | and | to )\d+(?:\.\d+)*)*"
-FIELD = re.compile(rf"""\bflow["']?: ["']({FLOW})(?:, steps? ({NUMBERS})[^"']*)?["']""")
+# A story of the demo data has a `flow` line of its own, which is a sentence: "NOC escalates ...". It starts with no flow name.
+FIELD = re.compile(rf"""(?P<own>^[ ]*)?\bflow["']?: (?P<quote>["'])(?P<value>.*?)(?P=quote)""", re.M)
+VALUE = re.compile(rf"({FLOW})(?:, steps? ({NUMBERS})(?:: .+)?)?")
 FLOW_FIRST = re.compile(rf"`?\b({FLOW})`? flow, steps? ({NUMBERS})")
-STEP_FIRST = re.compile(rf"\bsteps? ({NUMBERS}) of (?:Agent E2's )?`?({FLOW})`? flow")
+STEP_FIRST = re.compile(rf"\bsteps? ({NUMBERS}) of (?:Agent E2's |the )?`?({FLOW})`? flow")
+NAME = re.compile(r"(?<![\w-])[a-z0-9]+(?:-[a-z0-9]+)*-slow(?![\w-])")
 STEP = re.compile(r"^(\d+(?:\.\d+)+|\d+(?=\. ))\.? ", re.M)
 
 
-def references(text: str) -> list[tuple[str, list[str]]]:
-    """[(flow, [step numbers])] named in the text."""
-    found = [(m[1], m[2] or "") for m in FIELD.finditer(text)]
-    found += [(m[1], m[2]) for m in FLOW_FIRST.finditer(text)]
-    found += [(m[2], m[1]) for m in STEP_FIRST.finditer(text)]
-    return [(flow, re.findall(r"\d+(?:\.\d+)*", steps)) for flow, steps in found]
+def references(text: str) -> tuple[list[tuple[str, list[str]]], list[str]]:
+    """([(flow, [step numbers])], [values of a `flow` field in no known form]) of the text."""
+    found, unread, read = [], [], []
+    for m in FIELD.finditer(text):
+        value = VALUE.fullmatch(m["value"])
+        if value:
+            found.append((value[1], value[2] or ""))
+        elif m["own"] is None or re.match(FLOW, m["value"]):
+            unread.append(m["value"])
+        else:
+            continue
+        read.append(m.span())
+    for pattern, flow, steps in ((FLOW_FIRST, 1, 2), (STEP_FIRST, 2, 1)):
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() < b for a, b in read):
+                found.append((m[flow], m[steps]))
+                read.append(m.span())
+    found += [(m[0], "") for m in NAME.finditer(text) if not any(a <= m.start() < b for a, b in read)]
+    return [(flow, re.findall(r"\d+(?:\.\d+)*", steps)) for flow, steps in found], unread
 
 
 def steps_of(text: str) -> set[str]:
@@ -40,8 +58,9 @@ def steps_of(text: str) -> set[str]:
 
 
 def problems(text: str, flows: dict[str, set[str]]) -> list[str]:
-    out = []
-    for flow, steps in references(text):
+    found, unread = references(text)
+    out = [f'has the flow "{value}", which is not in the form "vm-slow, step 3.3"' for value in unread]
+    for flow, steps in found:
         if flow not in flows:
             out.append(f"names the flow {flow}, which Agent E2 does not have")
         else:
@@ -60,7 +79,7 @@ def main() -> int:
     count, bad = 0, []
     for path in sorted({p for pattern in FILES for p in ROOT.glob(pattern)}):
         text = path.read_text(encoding="utf-8")
-        count += len(references(text))
+        count += sum(map(len, references(text)))
         bad += [f"{path.relative_to(ROOT)} {message}" for message in problems(text, flows)]
     print("\n".join([*bad, f"{count} references to flows of Agent E2, {len(bad)} problem(s)"]))
     return 1 if bad or not count else 0

@@ -248,7 +248,7 @@ scenario_stories:
       chain:
         - { id: l1-wait, effect: symptom, cause: "Silver VMs wait for CPU: Ready 7 to 10%", object: FR-S-02, layer: cluster, step: contention, flow: "cluster-cpu-slow, step 1.1", kind: main, expert: confirmed,
             evidence: ["fr-app-101 CPU Ready 9.8%, fr-app-114 8.1%, fr-db-022 7.4%", "Cluster Performance 22, was 94 twenty minutes ago"] }
-        - { id: l1-villain, effect: l1-wait, cause: "fr-bat-017 uses 95% of its 16 vCPUs since its batch started", object: fr-bat-017, layer: vm, step: consumption, flow: "cluster-cpu-slow, step 2.4", kind: main, expert: confirmed,
+        - { id: l1-villain, effect: l1-wait, cause: "fr-bat-017 uses 95% of its 16 vCPUs since its batch started", object: fr-bat-017, layer: vm, step: consumption, flow: "vm-cpu-slow, step 1.1", kind: main, expert: confirmed,
             evidence: ["CPU usage 95% of 16 vCPUs", "Batch job batch-eod-fr started 21 minutes ago"] }
         - { id: l1-hosts, effect: l1-wait, cause: "The cluster is short of hosts", object: FR-S-02, layer: cluster, step: consumption, flow: "cluster-cpu-slow, step 2.2", kind: main, expert: ruled_out,
             evidence: ["The cluster ran at 94 an hour ago with the same hosts", "One VM explains the change"] }
@@ -529,7 +529,7 @@ scenario_stories:
             evidence: ["esxtop N%L 65%: 35% remote", "CPU Ready below 1%", "The Guest OS sees one NUMA node"] }
         - { id: m1-storage, effect: symptom, cause: "Storage is the next suspect", object: ld-sql-014, layer: storage, step: contention, flow: "vm-slow, step 3.3", kind: main, expert: ruled_out,
             evidence: ["Disk latency 3 ms", "The guest sees one node, but the host splits the VM: NUMA explains the variation"] }
-        - { id: m1-layout, effect: m1-remote, cause: "The virtual NUMA layout was built at power-on, on a 32-core node: one node of 24 vCPUs", object: ld-sql-014, layer: vm, step: configuration, flow: "vm-memory-slow, step 2.6", kind: main, expert: confirmed,
+        - { id: m1-layout, effect: m1-remote, cause: "The virtual NUMA layout was built at power-on, on a 32-core node: one node of 24 vCPUs", object: ld-sql-014, layer: vm, step: configuration, flow: "vm-cpu-slow, step 2.3", kind: main, expert: confirmed,
             evidence: ["Powered on 21 days ago on ld-esx-005 (Gen-2024)", "vMotion does not rebuild the layout of a running VM"] }
         - { id: m1-move, effect: m1-layout, cause: "DRS moved the VM to a Gen-2019 host with 20 cores per node", object: ld-esx-077, layer: host, step: log, flow: "vm-slow, step 4.2", kind: main, expert: confirmed,
             evidence: ["DRS migration 12 days ago", "24 vCPUs do not fit a 20-core node"] }
