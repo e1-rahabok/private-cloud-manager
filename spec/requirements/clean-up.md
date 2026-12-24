@@ -1,6 +1,6 @@
 # Requirements: clean-up of private-cloud-manager
 
-The clean-up of private-cloud-manager in milestone M2 of the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md): the product's name, and folders and files named for what they hold. Question IDs point at the interview ([round 1](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-1.md), [round 2](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-2.md), [round 3](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-3.md), [round 4](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-4.md), [round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md)); other IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+The clean-up of private-cloud-manager, begun in milestone M2 of the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md): the product's name, and folders and files named for what they hold, and references to Agent E2 that stay right. Question IDs point at the interview ([round 1](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-1.md), [round 2](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-2.md), [round 3](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-3.md), [round 4](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-4.md), [round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md)); other IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 ## Names
 
@@ -72,3 +72,24 @@ Test scenarios:
 - T-REPO-008b (anywhere, manual): list every file that only the L2 workspace uses; expect each one inside L2's folder.
 - T-REPO-008c (anywhere, manual): T-WS-007b on PCM finds no wrong guess.
 - T-REPO-008f (anywhere, manual): search the workspace's [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md) and the names of contracts C1 to C5 for each folder name under `pcm/`; expect every match to name what the folder holds.
+
+## References to Agent E2
+
+### R-REPO-015 PCM names the flows and steps that Agent E2 has
+
+Milestone: M4.
+
+Why: a case shows the flow and the step that found a cause. When Agent E2 renames a flow or numbers its steps again, an old name in PCM sends the reader to a step that says something else, or to no flow.
+
+Source: D-089 (Agent E2 proposes the links of a case from its flows); the review of agent-e2's [pull request 708](https://github.com/e1-rahabok/agent-e2/pull/708), 2026-12-24, which found old step numbers of VM slow in PCM; R-E2-084 in agent-e2's [flow-structure.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/flow-structure.md).
+
+- Given the demo data, the code, the catalogs and the design notes of PCM, which name flows of Agent E2 and their steps
+- When a pull request of PCM is checked
+- Then each flow named there is a file of Agent E2's knowledge base on `main`, and each step number is a step of that flow
+- And the step says what PCM's text says about it; no check can see this, so a person or a model reads it
+- And whoever changes a flow's name or step numbers in agent-e2 also corrects PCM: a search of PCM for the flow, and a pull request here right after the one in agent-e2 merges
+
+Test scenarios:
+- T-REPO-015a (anywhere, automated by [tools/check_flow_references.py](../../tools/check_flow_references.py), in PCM's CI): every flow and step that PCM names exists in agent-e2.
+- T-REPO-015b (anywhere, automated by [tools/test_check_flow_references.py](../../tools/test_check_flow_references.py)): a flow that does not exist, a step that the flow does not have, an old number such as "step 4", and a `flow` field in a form that the check cannot read each fail the check.
+- T-REPO-015c (anywhere, manual by QA): for each changed reference, QA reads the step in Agent E2 and the cause in PCM; expect the step to look for that cause.
