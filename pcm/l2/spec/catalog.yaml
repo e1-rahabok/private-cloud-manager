@@ -469,7 +469,7 @@ entries:
     order:
       slow: [contention, consumption, configuration, known_bug, log]
       down: [log, saturation, configuration, known_bug]
-    start: "the Guest OS (step 1 of Agent E2's vm-slow flow): quantify where the requester sees it, then read the VM"
+    start: "the Guest OS (step 2.1 of Agent E2's vm-slow flow): quantify where the requester sees it, then read the VM"
     decisions: [D-084, D-085, D-089]
 
   l2.layers:

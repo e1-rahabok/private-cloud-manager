@@ -74,3 +74,21 @@ jobs:
         run: python3 tools/check_public_build.py --workspace _workspace
       - name: Planted breaks of the check
         run: WORKSPACE_DIR=_workspace python3 -m unittest tools.test_check_public_build -v
+
+  flow-references:
+    # Every flow and step of Agent E2 that PCM names exists on agent-e2's main (R-REPO-015).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: e1-rahabok/agent-e2
+          path: _agent-e2
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Flows and steps that PCM names
+        run: python3 tools/check_flow_references.py --agent-e2 _agent-e2
+      - name: Planted breaks of the check
+        run: python3 -m unittest tools.test_check_flow_references -v

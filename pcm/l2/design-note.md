@@ -411,7 +411,7 @@ The question: **why is it down or slow?** Troubleshooting is bottom up, deep and
   4. Cluster: Cluster Performance; imbalance across hosts.
   5. Storage as ESXi sees it: adapter, path, device and kernel latency; vSAN; datastore.
   6. Network: vNIC, port group, distributed switch, NSX, physical NIC.
-- **The chain starts at the Guest OS** (step 1 of Agent E2's `vm-slow` flow): quantify the slowness where the requester sees it, then read the VM.
+- **The chain starts at the Guest OS** (step 2.1 of Agent E2's `vm-slow` flow): quantify the slowness where the requester sees it, then read the VM.
 - **Handing out of scope:** when the evidence points outside the infrastructure, the case says so and hands the evidence over.
   - The Guest OS waits and the VM does not → the Windows or Linux team.
   - The storage device latency is high and the ESXi layers are clean → the storage team, for the array.
@@ -438,7 +438,7 @@ The question: **why is it down or slow?** Troubleshooting is bottom up, deep and
 
 - **What:** for any symptom in the case, "Who else?" runs the same test across the estate: other VMs on the same cluster, datastore, host model, ESXi build or change.
 - **Why:**
-  - Agent E2's `vm-slow` flow, step 3: several slow VMs point to a shared cause; tuning one VM would not help.
+  - Agent E2's `cluster-slow` flow, step 3.1: when many VMs are slow, find what they share, such as a host, a datastore or a resource pool, before you open another flow.
   - This is where Troubleshoot uses Monitor's data. One complaint can reveal a pattern that becomes a monitoring finding on its own.
 
 ### 5.9 Closing a case
