@@ -65,6 +65,10 @@
 .e2flip:hover, .e2flip:focus-visible, .e2new:hover, .e2new:focus-visible { border-color: var(--text); }
 .e2new[aria-pressed="true"] { background: var(--text); color: #fff; border-color: var(--text); }
 .e2btns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.e2modes { display: flex; gap: 6px; padding: 10px 16px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.e2mode { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+.e2mode[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #fff; }
+.e2modes + .e2form { border-top: 0; }
 .e2form { display: flex; gap: 8px; align-items: flex-end; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
 .e2form textarea { flex: 1; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); resize: vertical; min-height: 42px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -342,6 +342,47 @@ class Troubleshoot(Base):
             code, out = A.suggest(NOW, {"context": {"kind": "page", "object": cl["id"], "pillar": "capacity", "window": "24h"}})
         self.assertEqual((code, out["source"], out["questions"]), (200, "unavailable", []))
 
+    def test_T_PUBLIC_006a_general_mode_sends_no_facts(self):
+        """T-PUBLIC-006a (R-PUBLIC-006, LPG-33): mode general sends Agent E2 an empty facts object; page or no mode sends the facts."""
+        seen = []
+        def fake(url, body, timeout):
+            seen.append(body)
+            return {"type": "answer", "content": "A general answer.", "sources": [], "lead": "", "computed": [], "model": "m", "knowledge_commit": "abc"}
+        ctx = {"kind": "page", "object": "fr-svc-5526", "pillar": "performance", "window": "24h"}
+        q = "Why are the VMs of a folder slow after an agent update?"
+        with mock.patch("pcm.core.agent_e2._post_raw", fake):
+            code, out = A.ask(NOW, {"question": q, "context": ctx, "mode": "general"})
+            self.assertEqual(code, 200)
+            self.assertEqual(seen[0]["facts"], {})
+            self.assertNotIn("screen", seen[0])
+            self.assertEqual(out["label"], "General question")
+            self.assertEqual(out["record"]["before"], "general")  # the record shows the mode
+            A.ask(NOW, {"question": q, "context": ctx, "mode": "page"})
+            A.ask(NOW, {"question": q, "context": ctx})
+            for body in seen[1:]:
+                self.assertIn("screen", body["facts"])
+                self.assertEqual(body["facts"]["object"]["name"], "fr-svc-5526")
+            self.assertEqual(seen[1]["facts"], seen[2]["facts"])
+            before = len(seen)
+            code, out = A.ask(NOW, {"question": q, "context": ctx, "mode": "anything"})
+            self.assertEqual(code, 400)
+            self.assertEqual(len(seen), before)  # no call to Agent E2
+        # A general question needs no existing object: it reads no page.
+        with mock.patch("pcm.core.agent_e2._post_raw", fake):
+            self.assertEqual(A.ask(NOW, {"question": q, "context": {"kind": "metric", "object": "no-such"}, "mode": "general"})[0], 200)
+
+    def test_T_PUBLIC_006c_no_keyword_picks_the_mode(self):
+        """T-PUBLIC-006c: the mode is the person's word; no list or pattern in the panel, the route or the page chooses it."""
+        src = (HERE / "agent_e2_panel.py").read_text()
+        body = src[src.index("MODES = "):]
+        self.assertEqual(re.findall(r"re\.(?:compile|search|match|findall|sub)\(", body), [])
+        ask = body[body.index("def ask"):]
+        self.assertNotIn("question.lower", ask)
+        self.assertNotIn(" in question", ask)
+        self.assertEqual(re.findall(r"\bmode\b[^\n]*", ask)[:1], ['mode = body.get("mode") or "page"'])
+        js = (HERE / "pages/l2.js").read_text() + (HERE.parent / "core/pages/agent-e2/panel.js").read_text()
+        self.assertNotRegex(js, r"mode\s*=\s*[^;\n]*\.(?:test|match)\(")
+
     def test_LST_27_agent_e2_facts_rebuilt_by_pcm(self):
         """LST-27 (D-097): the facts come from PCM, never from the browser; the question is recorded with both identity fields."""
         t, seen = T["LST-27"], {}

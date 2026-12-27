@@ -1,4 +1,4 @@
-// GENERATED from pcm/l2/spec/pages/frame.md (Agent E2 mark, Agent E2 panel) and pcm/noc/spec/pages/desktop.md. Do not edit by hand (D-070).
+// GENERATED from pcm/l2/spec/pages/frame.md (Agent E2 mark, Agent E2 panel; the two modes of asking, R-PUBLIC-006) and pcm/noc/spec/pages/desktop.md. Do not edit by hand (D-070).
 // One mark and one panel for every workspace (D-097, D-098). A workspace gives the hooks: what its pages send, how they are named,
 // what to suggest. PCM rebuilds the facts on the server from the context; the browser sends only what was clicked.
 'use strict';
@@ -18,6 +18,22 @@ const E2Panel = (() => {
   const histOf = turns => turns.filter(t => t.a && !t.a.draft && t.a.source === 'service')
     .map(t => ({ question: t.q, answer: t.a.type === 'clarify' ? (t.a.questions || []).join('\n') : [t.a.lead, t.a.content].filter(Boolean).join('\n\n') }))
     .filter(t => t.answer);
+  // Two modes of asking (R-PUBLIC-006), for a workspace that gives H.modes(ctx): the word for the page's thing ("VM", "case"), or
+  // null for none. The person states the intent; nothing here reads the wording of a question. Kept per context with its conversation.
+  const modeKey = () => H.store + '.mode';
+  const modesAll = () => { try { return JSON.parse(sessionStorage.getItem(modeKey()) || '{}'); } catch (e) { return {}; } };
+  const thingOf = c => H.modes ? H.modes(c) : null;
+  const modeOf = c => thingOf(c) && modesAll()[H.convKey(c)] === 'general' ? 'general' : 'page';
+  const setMode = (c, m) => { try { const all = modesAll(); if (m === 'general') all[H.convKey(c)] = m; else delete all[H.convKey(c)]; sessionStorage.setItem(modeKey(), JSON.stringify(all)); } catch (e) { /* per-viewer convenience only */ } };
+  const labelOf = c => modeOf(c) === 'general' ? 'General question' : H.label(c);
+  const switchHTML = c => {
+    const thing = thingOf(c);
+    if (!thing) return '';
+    const g = modeOf(c) === 'general';
+    return `<div class="e2modes" role="group" aria-label="What to ask about">
+      <button type="button" class="e2mode" data-e2mode="page" aria-pressed="${!g}" title="Agent E2 reads this page. A general question asked in this mode may be answered about this page.">Ask about this ${esc(thing)}</button>
+      <button type="button" class="e2mode" data-e2mode="general" aria-pressed="${g}" title="Agent E2 does not read this page.">Ask a general question</button></div>`;
+  };
   const dropConv = k => { try { const all = convs(); delete all[k]; sessionStorage.setItem(H.store, JSON.stringify(all)); } catch (e) { /* per-viewer convenience only */ } };
 
   const mark = (ctx, name, show = {}) => `<button type="button" class="e2mark" data-e2="${esc(JSON.stringify({ ...ctx, show: { about: name, ...show } }))}" aria-label="Ask Agent E2 about ${esc(name)}" title="Ask Agent E2 about ${esc(name)}">E2</button>`;
@@ -114,10 +130,10 @@ const E2Panel = (() => {
       const divider = isNew ? '<div class="e2divider" role="separator" data-topic-new><span>New topic</span></div>' : '';
       return `${divider}<details class="e2turn" data-turn="${esc(k + ':' + i)}"${open ? ' open' : ''}><summary class="e2q">${lbl}<span class="qt">${esc(m.q)}</span></summary>${tline}${answer(m.a)}</details>`;
     }).join('');
-    const sugg = !S.busy && !S.pending && (!list.length || list[list.length - 1].label !== H.label(c))
+    const sugg = !S.busy && !S.pending && (!list.length || list[list.length - 1].label !== labelOf(c))
       ? `<div class="e2sugg" role="group" aria-label="Suggested questions">${H.suggestions(c).map((x, i) => `<button type="button" class="sugg" data-sugg="${i}">${esc(sText(x))}</button>`).join('')}</div>` : '';
     const kept = !S.busy && box.querySelector('#e2q') ? box.querySelector('#e2q').value : '';
-    box.innerHTML = `<div class="e2head"><span class="e2mark big" aria-hidden="true">E2</span><div class="e2who"><h2 id="e2title">Agent E2</h2><div class="ctx" data-e2ctx>${esc(H.label(c))}</div></div>
+    box.innerHTML = `<div class="e2head"><span class="e2mark big" aria-hidden="true">E2</span><div class="e2who"><h2 id="e2title">Agent E2</h2><div class="ctx" data-e2ctx>${esc(labelOf(c))}</div></div>
         ${list.length && !S.busy ? (S.confirmDel === k
           ? '<span class="e2del" role="group" aria-label="Delete this conversation?"><span class="e2delq">Delete?</span><button type="button" class="e2delyes" data-e2del="yes">Yes</button><button type="button" class="e2delno" data-e2del="no">No</button></span>'
           : '<button type="button" class="e2delbtn" data-e2del="ask" title="Delete this conversation (the action history keeps its record)">Delete</button>') : ''}
@@ -125,7 +141,7 @@ const E2Panel = (() => {
       ${S.up === false ? `<p class="why e2down">${esc(S.closedNote || 'The Agent E2 service is not available.')}</p>` : ''}
       <div class="e2body" aria-live="polite">${thread || (H.intro ? `<p class="muted">${esc(H.intro(c))}</p>` : '')}
         ${waitingHere ? `${waitTopic(list)}<div class="e2q">${list.length && list[list.length - 1].label === S.waiting.label ? '' : `<div class="lbl">${esc(S.waiting.label)}</div>`}${esc(S.waiting.q)}</div><div class="e2wait" role="status">${esc(S.waiting.note)} <span data-secs>0</span> s</div>` : ''}${sugg}</div>
-      <form class="e2form" id="e2form"><label class="sr" for="e2q">Question for Agent E2</label><textarea id="e2q" rows="2" placeholder="${S.pending ? 'Your reply to Agent E2…' : S.nextNew ? 'Ask about a new topic…' : 'Ask Agent E2…'}">${esc(kept)}</textarea>
+      ${switchHTML(c)}<form class="e2form" id="e2form"><label class="sr" for="e2q">Question for Agent E2</label><textarea id="e2q" rows="2" placeholder="${S.pending ? 'Your reply to Agent E2…' : S.nextNew ? 'Ask about a new topic…' : modeOf(c) === 'general' ? 'Ask any VMware question…' : 'Ask Agent E2…'}">${esc(kept)}</textarea>
         <span class="e2btns">${list.length && !S.pending ? `<button type="button" class="e2new" data-e2new aria-pressed="${S.nextNew ? 'true' : 'false'}" title="The next question starts a new topic: Agent E2 reads it without the earlier questions">New topic</button>` : ''}
         <button type="submit" class="act"${S.busy ? ' disabled' : ''}>Ask</button></span></form>`;
     const body = box.querySelector('.e2body'); body.scrollTop = body.scrollHeight;
@@ -138,6 +154,7 @@ const E2Panel = (() => {
   }
   function open(ctx, opener) {
     S.confirmDel = null; S.nextNew = false; S.ctx = H.full(ctx); S.opener = opener || $('e2top');
+    if (opener && opener.dataset && opener.dataset.e2) setMode(S.ctx, 'page');  // a mark on a card asks about that card
     if (S.pending && S.pending.key !== H.convKey(S.ctx)) S.pending = null;
     outline(opener);
     const box = $('e2');
@@ -186,9 +203,10 @@ const E2Panel = (() => {
   async function ask(q, task, opts = {}) {
     q = (q || '').trim();
     if (!q || S.busy || !S.ctx) return;
-    const c = S.ctx, k = H.convKey(c), label = H.label(c);
+    const c = S.ctx, k = H.convKey(c), label = labelOf(c);
     const { show, ...context } = c;
     const body = { question: q, context };
+    if (!task && thingOf(c)) body.mode = modeOf(c);
     if (!task && !opts.redo && S.pending && S.pending.key === k) body.turns = [S.pending.first, S.pending.questions.join('\n'), q];
     const all = convs()[k] || [];
     const list = opts.redo ? all.slice(0, -1) : all;
@@ -267,7 +285,9 @@ const E2Panel = (() => {
       if (fold) { const d = fold.parentElement; S.tog[d.dataset.turn] = !d.open; return; } // a person's choice; the browser does the toggle
       const s = e.target.closest('#e2 [data-sugg]');
       // A suggested question is about the page or card, so it starts a new topic (D-129).
-      if (s) { const x = H.suggestions(S.ctx)[Number(s.dataset.sugg)]; return typeof x === 'string' ? ask(x, undefined, { choice: 'new' }) : ask(x.q, x.draft); }
+      if (s) { setMode(S.ctx, 'page'); const x = H.suggestions(S.ctx)[Number(s.dataset.sugg)]; return typeof x === 'string' ? ask(x, undefined, { choice: 'new' }) : ask(x.q, x.draft); }
+      const md = e.target.closest('#e2 [data-e2mode]');
+      if (md) { if (!S.busy) { setMode(S.ctx, md.dataset.e2mode); refresh(); const n = $('e2q'); if (n) n.focus({ preventScroll: true }); } return; }  // no new topic: Agent E2 decides that
       const fw = e.target.closest('#e2 [data-e2flipwait]');
       if (fw) { if (S.busy && S.waiting && S.waiting.onFlip) S.waiting.onFlip({ flip: fw.dataset.e2flipwait }); return; }
       const fl = e.target.closest('#e2 [data-e2flip]');

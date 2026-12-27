@@ -1,4 +1,4 @@
-// Page tests LPG-2 to LPG-32 for /l2 (Monitor, Troubleshoot, Improve, Rules, Calendar), in a real browser.
+// Page tests LPG-2 to LPG-33 for /l2 (Monitor, Troubleshoot, Improve, Rules, Calendar), in a real browser.
 // GENERATED from pcm/l2/spec/acceptance-tests.yaml. Do not edit by hand (D-070).
 // Run from the repository root:  node pcm/l2/tests/l2.page.test.mjs
 import { spawn } from 'node:child_process';
@@ -565,6 +565,58 @@ try {
   await page.keyboard.press('Escape');
   check('LPG-32', !/not available/.test(a1) && /not available|cannot be reached/i.test(a2) && sameFigs && !/not available/.test(a3),
     `first "${a1.split('\n')[0]}"; stopped "${a2.split('\n')[0]}"; page unchanged ${sameFigs}; back "${a3.split('\n')[0]}"`);
+
+  // LPG-33 two modes of asking (R-PUBLIC-006): the person states the intent; general mode sends no facts and no screen
+  await go('/l2/monitor/compute/fr-svc-5526/performance'); await page.waitForSelector('body[data-e2="up"]');
+  await page.click('#e2top'); await page.waitForSelector('#e2 .e2modes');
+  const modeState = async () => page.$$eval('#e2 .e2mode', bs => bs.map(b => `${b.innerText}=${b.getAttribute('aria-pressed')}`).join('|'));
+  const m0 = await modeState(), ctx0 = await page.innerText('#e2 [data-e2ctx]');
+  const tips = await page.$$eval('#e2 .e2mode', bs => bs.map(b => b.title));
+  await page.click('#e2 [data-e2mode="general"]');
+  const ctx1 = await page.innerText('#e2 [data-e2ctx]'), ph1 = await page.getAttribute('#e2q', 'placeholder');
+  const n33 = E2_SEEN.length;
+  await askOne('Why are the VMs of a folder slow after an agent update?');
+  const gen = E2_SEEN[n33], genTurn = await page.$$eval('#e2 .e2q .lbl', ls => ls.map(l => l.innerText).join('|'));
+  const m1 = await modeState();
+  // the choice stays through a move to another page and back, and the mode does not start a new topic
+  await page.click('#e2 [data-e2mode="page"]');
+  const n33b = E2_SEEN.length;
+  await askOne('And the next question, about this page?');
+  const pg = E2_SEEN[n33b], m2 = await modeState();
+  await page.click('#e2 [data-e2mode="general"]');
+  const here33 = page.url();
+  await page.click('main a[href*="/l2/monitor/compute/"]:not([href*="fr-svc-5526"]) >> nth=0'); await page.waitForFunction(u => location.href !== u, here33);
+  await page.waitForFunction(() => document.querySelector('#e2 [data-e2ctx]').innerText !== 'General question', null, { timeout: 20000 });
+  const other33 = await page.innerText('#e2 [data-e2ctx]');
+  await page.goBack(); await page.waitForFunction(u => location.href === u, here33);
+  await page.waitForFunction(() => document.querySelector('#e2 [data-e2ctx]').innerText === 'General question', null, { timeout: 20000 });
+  const m3 = await page.$$eval('#e2 .e2mode', bs => bs.map(b => b.getAttribute('aria-pressed')).join('|'));
+  await page.click('#e2 [data-e2mode="general"]');
+  // a card's mark and a suggested question set the choice back to the page
+  await page.click('.metric[data-metric="cpu_ready_percent"] .e2mark'); await page.waitForSelector('#e2 .e2modes');
+  const m4 = await modeState(), ctx4 = await page.innerText('#e2 [data-e2ctx]');
+  await page.click('#e2 [data-e2mode="general"]');
+  await page.click('#e2top'); await page.waitForSelector('#e2 [data-sugg]');
+  const m5 = await modeState();
+  await page.click('#e2 [data-e2mode="general"]');
+  const n6 = (await page.$$('#e2 .e2a')).length;
+  await page.click('#e2 [data-sugg] >> nth=0'); await page.waitForFunction(n => document.querySelectorAll('#e2 .e2a').length > n && !document.querySelector('#e2 .e2wait'), n6, { timeout: 30000 });
+  const m6 = await modeState();
+  await clearPanel(); await page.keyboard.press('Escape');
+  // in a case the first choice names the case
+  await go('/l2/troubleshoot/case/case-sg-app-117'); await page.waitForSelector('body[data-e2="up"]');
+  await page.click('#e2top'); await page.waitForSelector('#e2 .e2modes');
+  const mc = await modeState();
+  await page.keyboard.press('Escape');
+  check('LPG-33', m0 === 'Ask about this VM=true|Ask a general question=false' && tips[0].includes('may be answered about this page') && tips[1] === 'Agent E2 does not read this page.'
+    && ctx0 !== 'General question' && ctx1 === 'General question' && ph1 === 'Ask any VMware question…'
+    && !!gen && JSON.stringify(gen.facts) === '{}' && !('screen' in gen) && gen.question.startsWith('Why are the VMs') && m1 === 'Ask about this VM=false|Ask a general question=true'
+    && genTurn.includes('General question')
+    && !!pg && !!pg.facts.screen && pg.facts.object.name === 'fr-svc-5526' && m2 === 'Ask about this VM=true|Ask a general question=false'
+    && Array.isArray(pg.history) && pg.history.length >= 1  // the change of mode did not start a new topic
+    && other33 !== 'General question' && m3 === 'false|true' && m4 === 'Ask about this VM=true|Ask a general question=false' && m5 === 'Ask about this VM=false|Ask a general question=true'
+    && m6 === 'Ask about this VM=true|Ask a general question=false' && mc === 'Ask about this case=true|Ask a general question=false',
+    `${m0}; ctx "${ctx1}"; box "${ph1}"; general facts ${gen && JSON.stringify(gen.facts)}; page facts ${pg && Object.keys(pg.facts).length} keys; back/forward ${m3}; mark ${m4}; top mark kept ${m5}; suggestion ${m6}; case ${mc}`);
 
   // LPG-12 contrast and no foreign request
   const contrast = async () => page.evaluate(() => {
