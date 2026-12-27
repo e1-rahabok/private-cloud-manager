@@ -193,7 +193,7 @@ The live demo is the L2 workspace on the lab's VCF Operations: the same structur
 
 - **What is real in this demo:** every screen, every rule, every calculation, the database, the action record, Agent E2.
 - **What is synthetic:** ACME's data. A bank with five locations, about 1,200 hosts. PCM scenario stories are planted so every screen has something to show.
-- **What is still planted, not computed:** class performance scores, the L2 twelve-month measures, repeated problems and goal history, and the chains Agent E2 proposes for the planted PCM scenario stories (its flow executor is not called yet). Next build replaces them with computed values.
+- **What is still planted, not computed:** class performance scores, the L2 twelve-month measures, repeated problems and goal history, and the chains Agent E2 proposes for the planted PCM scenario stories (Agent E2's flow executor is parked, so the next build does not replace these chains).
 - **Next:** connect to a live VCF Operations and check every API assumption.
 
 ## Questions the audience asks
