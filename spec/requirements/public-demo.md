@@ -104,3 +104,31 @@ Test scenarios:
 - T-PUBLIC-005d (anywhere, the same test file): the data of one clock is the same object when asked twice, and another object for another set of scenario stories.
 - T-PUBLIC-005e (anywhere, the existing unit tests and page tests of every workspace, run in [tests.yml](../../.github/workflows/tests.yml)): they pass unchanged, which shows no figure moved.
 - T-PUBLIC-005f (anywhere, by hand against the Vercel demo): the first open of the L2 Monitor shows its figures in under 3 seconds. Not run before this change: the demo's address answers a bot check to every automated client, so the time is read from the Vercel runtime logs or by the author's browser (see the pull request).
+
+### R-PUBLIC-006 The person chooses between asking about the page and asking a general question
+
+Why: a general question typed on an object's page, such as why the VMs of a folder are slow after an agent update, was answered about the open page: 5 of the 8 general questions of the object batch were read as questions about the page, and 9 of the 15 answers opened with a line about it. The first plan was a clause in Agent E2's answer instructions (R-E2-099), which guesses the person's intent from the wording. A switch lets the person state it, so nothing is guessed. isvara.io's Ask sends no page figures and has no such problem. The change serves the L2 workspace of both demos.
+
+Source: DESIGN-32 (the public demo, shared by both deployments); the author, 2026-12-27, in the workspace's author-input file 2026-12-27-ask-mode-switch.md ("The user states intent, so nothing is guessed. PCM sends the page figures only in the first mode. It is cheap, exact and testable."; "Just do this. Document PCM limitation that users may ask general question when they are on a specific object page."). It replaces R-E2-099 in agent-e2.
+
+Milestone: M4.
+
+Rejected: a clause in Agent E2's prompt (R-E2-099): it works on the wordings it was tested on and costs paid runs for each change; a keyword rule in PCM that guesses general wording: breaks on every new wording. Kept as a limit: the person who does not choose the general mode may get an answer about the page.
+
+- Given the Agent E2 panel open on an object's page, a card, a finding or a case
+- When the person looks above the question box
+- Then two choices show, "Ask about this {thing}" and "Ask a general question", with "Ask about this {thing}" chosen by default; {thing} is the object kind of the page, or "case"
+- And a mark on a card, finding, case or layer, and a click on a suggested question, set the choice to "Ask about this {thing}"; the person's choice then stays for the panel until changed, per context with its conversation
+- And with "Ask about this {thing}", PCM sends Agent E2 the facts and the screen it sends today, unchanged
+- And with "Ask a general question", the request PCM sends to Agent E2 holds the question, the earlier turns of the topic and the role, and an empty `facts` object: no object, no figure, no tab, no window and no screen; PCM does not rebuild the facts from the context
+- And in general mode the panel's context line reads "General question", the question box reads "Ask any VMware question…", and the record in the action history shows the mode
+- And a change of mode does not start a new topic
+- And the first choice's tooltip says that a general question asked in that mode may be answered about the page, and the second's says that Agent E2 does not read the page
+- And no keyword, pattern or model call in PCM guesses the mode from the wording
+
+Test scenarios:
+- T-PUBLIC-006a (anywhere, automated by [test_l2.py](../../pcm/l2/tests/test_l2.py), with a fake Agent E2 that records each request): `POST /api/l2/agent/ask` with mode general sends Agent E2 `facts` equal to `{}`, with no `screen` and no object; the same question with mode page, or no mode, sends the facts it sends today; another mode value is a 400; the record shows the mode.
+- T-PUBLIC-006b (anywhere, automated by [l2.page.test.mjs](../../pcm/l2/tests/l2.page.test.mjs)): the switch shows with "Ask about this VM" chosen on a VM's page and "Ask about this case" in a case; choosing the general mode changes the context line and the box text and sends mode general; a suggested question and a card's mark set the choice back; the choice survives a move to another page and back within the context's conversation.
+- T-PUBLIC-006c (anywhere, automated by [test_l2.py](../../pcm/l2/tests/test_l2.py)): the source of the panel and of the ask route holds no keyword list or pattern that picks the mode.
+- T-PUBLIC-006d (anywhere, with the gateway key, run once by QA against the real Agent E2 and its model, spending limit US$1): the 8 general questions of the object batch (their first wording, 3 runs each), sent in general mode from a VM's page with an empty facts object, get answers with no opening about a page and no figure of a page in at least 22 of 24 answers, and the same questions in the mode about the page are reported as the before number. Cost is reported after the run.
+
