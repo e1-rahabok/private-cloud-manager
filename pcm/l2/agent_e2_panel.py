@@ -443,6 +443,9 @@ def topic(body: dict) -> tuple[int, dict]:
     return 200, agent_e2.topic_service(service_url(generator.load_spec()["settings"]), question, history)
 
 
+MODES = ("page", "general")  # R-PUBLIC-006: the person states which; PCM never guesses it from the wording
+
+
 def ask(now: datetime, body: dict, enable=()) -> tuple[int, dict]:
     question = (body.get("question") or "").strip()
     if not question:
@@ -450,7 +453,14 @@ def ask(now: datetime, body: dict, enable=()) -> tuple[int, dict]:
     ctx = body.get("context") or {"kind": "page"}
     if not isinstance(ctx, dict):
         return 400, {"error": "context must be an object"}
-    code, got = facts_for(now, ctx, enable)
+    mode = body.get("mode") or "page"
+    if mode not in MODES:
+        return 400, {"error": "mode must be page or general"}
+    if mode == "general":
+        # A question about no page: no object, no figure, no screen. PCM does not rebuild the facts from the context.
+        code, got = 200, {"facts": {}, "label": "General question"}
+    else:
+        code, got = facts_for(now, ctx, enable)
     if code != 200:
         return code, got
     settings = generator.load_spec()["settings"]
@@ -464,7 +474,8 @@ def ask(now: datetime, body: dict, enable=()) -> tuple[int, dict]:
     out = agent_e2.ask_service(service_url(settings), question, got["facts"], "l2", turns=turns or None, history=history, topic_choice=choice)
     target = ctx.get("case") or ctx.get("finding") or ctx.get("object") or "estate"
     with noc.STATE.lock:
-        rec = noc.record("agent_ask", target, HUMAN, question, ctx.get("kind") or "page", out["source"], now, actor_agent="agent-e2")
+        rec = noc.record("agent_ask", target, HUMAN, question, "general" if mode == "general" else ctx.get("kind") or "page", out["source"], now,
+                         actor_agent="agent-e2")
         noc.STATE.save()
     f = got.get("finding")
     return 200, {**out, "label": got["label"], "links": links_in(out.get("content", ""), enable) if out["source"] == "service" else [],

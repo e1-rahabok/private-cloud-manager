@@ -1037,6 +1037,8 @@ function e2Label(c) {
   if (R.activity === 'troubleshoot' || R.activity === 'rules' || R.activity === 'calendar') return `${objName()} · ${R.activity.charAt(0).toUpperCase() + R.activity.slice(1)}`;
   return where;
 }
+// The word of the switch's first choice, "Ask about this {thing}" (R-PUBLIC-006): the page's object kind, or "case".
+const thingName = c => c.case || R.caseId ? 'case' : kindName().toLowerCase().replace(/^esxi /, 'ESXi ').replace(/^vm$/, 'VM');
 function suggestions(c) {
   const k = kindName().toLowerCase().replace(/^esxi /, 'ESXi ').replace(/^vm$/, 'VM');
   // A card's showcase question comes from Agent E2, first (D-127); then the card's own questions, three at most.
@@ -1094,6 +1096,7 @@ E2Panel.init({
   pageCtx,
   full: c => c.case || c.kind === 'finding' ? c : { view: R.view, object: R.object, window: R.window || '24h', pillar: R.pillar || 'summary', ...c },
   label: e2Label,
+  modes: thingName,
   suggestions,
   convKey: c => c.case ? `case:${c.case}` : c.kind === 'finding' ? `finding:${c.finding}` : `${c.object}|${c.pillar}`,
   linkHref: l => objURL(l.id, l.view),
