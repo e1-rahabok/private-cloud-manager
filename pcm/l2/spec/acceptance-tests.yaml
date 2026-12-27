@@ -556,3 +556,10 @@ page:
       Agent E2 stops during a demo (R-LIVE-040, T-LIVE-040a): after an answer, the service stops; the next question shows the
       unavailable state, and the page's charts and figures stay as they were. Once the service is back, the next question gets an answer.
     decisions: [D-097]
+  - id: LPG-33
+    rule: >
+      The panel has two choices above the question box, "Ask about this {thing}" (the default) and "Ask a general question"
+      (R-PUBLIC-006). In general mode the request to Agent E2 carries an empty facts object and no screen, the context line reads
+      "General question", and the record shows the mode. A card mark and a suggested question set the choice back to the page.
+    decisions: []
+

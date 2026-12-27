@@ -110,6 +110,14 @@ api: /api/l2/agent/ask
   - page, on a VM's Performance tab when Agent E2 has none: "Is this VM performing well over the {window}?", "Which layer is the problem, if any?", "What should I check next?";
   - page, anywhere else: "What needs me on this {kind}?", "What should I check next?".
   - A click sends it. The question box under them takes any question; Enter sends.
+- **Two modes of asking** (R-PUBLIC-006): a switch above the question box, with two choices, "Ask about this {thing}" and "Ask a general question". {thing} is the page's object kind (VM, ESXi host, cluster, port group and so on), or "case" in a case.
+  - The person states the intent; PCM never guesses it. The default is "Ask about this {thing}". A mark on a card, finding, case or layer, and a suggested question, set it to that choice. The choice then stays for the panel until the person changes it, and it is kept per context with the conversation.
+  - "Ask about this {thing}": PCM sends the screen and the facts below, as it does today.
+  - "Ask a general question": PCM sends the question, the earlier turns of the topic and the role, and no facts and no screen: no object, no figure, no tab, no window. The answer is the knowledge base's, as isvara.io's Ask gives it. The panel's context line reads "General question", the box reads "Ask any VMware question…", and the answer has no opening about a page.
+  - Tooltips: on "Ask about this {thing}": "Agent E2 reads this page. A general question asked in this mode may be answered about this page." On "Ask a general question": "Agent E2 does not read this page."
+  - A topic holds turns of both modes. A change of mode does not start a new topic, since Agent E2 decides that.
+  - The action history records each question with its mode (D-050).
+  - Limit, said in the first tooltip and here: when the person is on an object's page and asks a general question without choosing "Ask a general question", Agent E2 may answer about the page. The switch is the way to state intent; PCM adds no keyword rule that guesses it.
 - **What PCM sends for a whole-page question** (the top bar mark), so an overall question is answered from the numbers on screen:
   - always: the object and its path, the tab, the window, the tab's status and score, the findings under the object (ten at most), the worst children (ten at most), the calendar entries in the window;
   - on the Summary tab: every pillar with its status and headline;
