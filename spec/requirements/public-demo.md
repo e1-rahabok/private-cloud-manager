@@ -1,6 +1,6 @@
 # Requirements: PCM's public demo
 
-PCM's synthetic ACME demo, served to anyone on the internet at an address of its own, so that visitors of isvara.io can try PCM without installing it. It holds no live instance. Written from the author's request of 2026-11-28 ([author input](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/)). isvara.io only links to it ([R-SITE-011](https://github.com/e1-rahabok/isvara/blob/main/requirements/site.md)). Every requirement here belongs to milestone M3.5, PCM public demo, in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The design, one codebase with two deployments, is DESIGN-32 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+PCM's synthetic ACME demo, served to anyone on the internet at an address of its own, so that visitors of isvara.io can try PCM without installing it. It holds no live instance. Written from the author's request of 2026-11-28. isvara.io only links to it ([R-SITE-011](https://github.com/e1-rahabok/isvara/blob/main/requirements/site.md)). Every requirement here belongs to milestone M3.5, PCM public demo, in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The design, one codebase with two deployments, is DESIGN-32 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 ### R-PUBLIC-001 The synthetic demo is open to the internet at its own address
 
@@ -109,7 +109,7 @@ Test scenarios:
 
 Why: a general question typed on an object's page, such as why the VMs of a folder are slow after an agent update, was answered about the open page: 5 of the 8 general questions of the object batch were read as questions about the page, and 9 of the 15 answers opened with a line about it. The first plan was a clause in Agent E2's answer instructions (R-E2-099), which guesses the person's intent from the wording. A switch lets the person state it, so nothing is guessed. isvara.io's Ask sends no page figures and has no such problem. The change serves the L2 workspace of both demos.
 
-Source: DESIGN-32 (the public demo, shared by both deployments); the author, 2026-12-27, in the workspace's author-input file 2026-12-27-ask-mode-switch.md ("The user states intent, so nothing is guessed. PCM sends the page figures only in the first mode. It is cheap, exact and testable."; "Just do this. Document PCM limitation that users may ask general question when they are on a specific object page."). It replaces R-E2-099 in agent-e2.
+Source: DESIGN-32 (the public demo, shared by both deployments); the author, 2026-12-27 ("The user states intent, so nothing is guessed. PCM sends the page figures only in the first mode. It is cheap, exact and testable."; "Just do this. Document PCM limitation that users may ask general question when they are on a specific object page."). It replaces R-E2-099 in agent-e2.
 
 Milestone: M4.
 
