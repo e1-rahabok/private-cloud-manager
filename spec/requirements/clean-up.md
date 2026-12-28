@@ -1,6 +1,6 @@
 # Requirements: clean-up of private-cloud-manager
 
-The clean-up of private-cloud-manager, begun in milestone M2 of the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md): the product's name, and folders and files named for what they hold, and references to Agent E2 that stay right. Question IDs (Q-) name a question the author answered earlier; git history of the workspace keeps the answer.
+The clean-up of private-cloud-manager, begun in milestone M2 of the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md): the product's name, and folders and files named for what they hold, and references to Agent E2 that stay right. Question IDs (Q-) name a question the author answered earlier; git history of the workspace keeps the answer. Other IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 ## Names
 
