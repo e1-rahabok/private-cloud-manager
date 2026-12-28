@@ -1,6 +1,6 @@
 # Requirements: PCM live demo
 
-PCM's live demo is the L2 workspace reading the author's lab VCF Operations (its address in `$HOME\.secrets\lab.json` and `/etc/pcm/pcm.env`, DESIGN-9) through its Suite API. It is a separate demo with its own entry in the demo drop-down. The synthetic ACME demo stays as it is. The scope is performance and capacity management only. These requirements come from [SCOPE-5, the live demo decision](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md), and from the author's answers to Q-WS-20 to Q-WS-39 in the [interview, round 1](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-1.md). Other short names are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+PCM's live demo is the L2 workspace reading the author's lab VCF Operations (its address in `$HOME\.secrets\lab.json` and `/etc/pcm/pcm.env`, DESIGN-9) through its Suite API. It is a separate demo with its own entry in the demo drop-down. The synthetic ACME demo stays as it is. The scope is performance and capacity management only. These requirements come from [SCOPE-5, the live demo decision](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md), and from the author's answers to Q-WS-20 to Q-WS-39. Other short names are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 Milestone ([ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md)): every requirement here belongs to M8, the PCM live demo. Its first slice is one lab cluster's Cluster Performance on the L2 Performance tab: R-LIVE-001, R-LIVE-024 and R-LIVE-030.
 
@@ -575,7 +575,7 @@ Test scenarios:
 
 Why: each lab scenario proves one page, but the audience sees one walk through the live demo; a step that leads nowhere, or a number that changes between two steps, breaks the demo even when every page passes on its own.
 
-Source: answer to Q-PCM-3 (the author's live demo script, 16 steps: "Same structure and UI as the synthetic demo, except the data is live"; recorded in the workspace's [round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md)); answer to Q-WS-37 ("You forgot you have live access"); [GOAL-4, release 1.0 success](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md); SCOPE-5. The steps are the live demo script in [demo/README.md](../../demo/README.md), section The live demo.
+Source: answer to Q-PCM-3 (the author's live demo script, 16 steps: "Same structure and UI as the synthetic demo, except the data is live"); answer to Q-WS-37 ("You forgot you have live access"); [GOAL-4, release 1.0 success](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md); SCOPE-5. The steps are the live demo script in [demo/README.md](../../demo/README.md), section The live demo.
 
 Milestone: M8.
 
@@ -725,4 +725,4 @@ Test scenarios:
 
 ## Questions for round two
 
-The questions on this file, with their decisions, are in the [interview, round 2](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-2.md): Q-WS-63 to Q-WS-71 (and Q-WS-57). None is open.
+The questions on this file are answered: Q-WS-63 to Q-WS-71 (and Q-WS-57). None is open.
