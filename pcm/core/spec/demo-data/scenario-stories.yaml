@@ -525,7 +525,7 @@ scenario_stories:
         - { at: "now - 12 days", object: ld-sql-014, kind: event, text: "DRS moved it to ld-esx-077 (Gen-2019, 20 cores per node)", explained_by: drs }
         - { at: "now - 6 days", object: ld-sql-014, kind: metric, text: "Remote memory above 12%; query times start to vary day to day" }
       chain:
-        - { id: m1-remote, effect: symptom, cause: "35% of the VM's memory is remote", object: ld-sql-014, layer: vm, step: contention, flow: "vm-memory-slow, step 2.6", kind: main, expert: confirmed,
+        - { id: m1-remote, effect: symptom, cause: "35% of the VM's memory is remote", object: ld-sql-014, layer: vm, step: contention, flow: "vm-cpu-slow, step 2.3", kind: main, expert: confirmed,
             evidence: ["esxtop N%L 65%: 35% remote", "CPU Ready below 1%", "The Guest OS sees one NUMA node"] }
         - { id: m1-storage, effect: symptom, cause: "Storage is the next suspect", object: ld-sql-014, layer: storage, step: contention, flow: "vm-slow, step 3.3", kind: main, expert: ruled_out,
             evidence: ["Disk latency 3 ms", "The guest sees one node, but the host splits the VM: NUMA explains the variation"] }
