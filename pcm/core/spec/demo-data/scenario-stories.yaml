@@ -404,7 +404,7 @@ scenario_stories:
             evidence: ["Read latency 30 ms at the peak; the 5-minute average shows 9 ms", "Mostly reads"] }
         - { id: t1-cpu, effect: symptom, cause: "Co-stop 6% and Other Wait 12%, System time above last week", object: sg-gl-db-01, layer: vm, step: contention, flow: "vm-cpu-slow, step 1.2", kind: main, expert: confirmed,
             evidence: ["Co-stop 6%, Other Wait 12% per vCPU", "Ready 1.5%", "System time higher than last week"] }
-        - { id: t1-ready, effect: t1-cpu, cause: "The host is short of CPU: add a ninth host", object: sg-esx-031, layer: host, step: contention, flow: "vm-cpu-slow, step 2.2", kind: main, expert: ruled_out,
+        - { id: t1-ready, effect: t1-cpu, cause: "The host is short of CPU: add a ninth host", object: sg-esx-031, layer: host, step: contention, flow: "vm-cpu-slow, step 3.2", kind: main, expert: ruled_out,
             evidence: ["Ready 1.5%", "Core utilization 55%, thread utilization 35%", "A ninth host would not lower Co-stop"] }
         - { id: t1-vcpu, effect: symptom, cause: "The VM is short of vCPUs: add 8 vCPUs", object: sg-gl-db-01, layer: vm, step: consumption, flow: "vm-cpu-slow, step 1.1", kind: main, expert: ruled_out,
             evidence: ["Run 50% per vCPU", "Guest run queue 2 across 24 vCPUs", "More vCPUs would raise Co-stop"] }
@@ -412,7 +412,7 @@ scenario_stories:
             evidence: ["Datastore read IOPS of the VM are 1.8 times its virtual disk read IOPS, with the same throughput", "Device latency 6 ms: the array is not the cause"] }
         - { id: t1-backup, effect: t1-snap, cause: "The backup job took a snapshot before patching and never removed it", object: sg-gl-db-01, layer: event, step: log, flow: "vm-slow, step 4.2", kind: main, expert: confirmed,
             evidence: ["Snapshot created 33 hours ago by svc-backup, inside change window CHG0042117", "No consolidation event since", "The snapshot also explains the Co-stop, Other Wait and System time"] }
-        - { id: t1-numa, effect: t1-cpu, cause: "24 vCPUs on a 20-core NUMA node: the VM spans two nodes", object: sg-esx-031, layer: host, step: configuration, flow: "vm-cpu-slow, step 2.3", kind: contributing, expert: confirmed,
+        - { id: t1-numa, effect: t1-cpu, cause: "24 vCPUs on a 20-core NUMA node: the VM spans two nodes", object: sg-esx-031, layer: host, step: configuration, flow: "vm-cpu-slow, step 3.3", kind: contributing, expert: confirmed,
             evidence: ["NUMA home nodes 0,1; 70% of memory local", "sg-esx-031 is a previous-generation host: 2 x 20 cores", "Resized from 16 to 24 vCPUs 40 days ago"] }
         - { id: t1-net, effect: symptom, cause: "Receive drops on sg-gl-app-03 point to the physical network", object: sg-gl-app-03, layer: network, step: contention, flow: "vm-network-slow, step 1.1", kind: main, expert: ruled_out,
             evidence: ["0.5% on one application VM; the other five show 0", "The database VM has no drops", "A separate, low-priority check for that VM"] }
@@ -525,11 +525,11 @@ scenario_stories:
         - { at: "now - 12 days", object: ld-sql-014, kind: event, text: "DRS moved it to ld-esx-077 (Gen-2019, 20 cores per node)", explained_by: drs }
         - { at: "now - 6 days", object: ld-sql-014, kind: metric, text: "Remote memory above 12%; query times start to vary day to day" }
       chain:
-        - { id: m1-remote, effect: symptom, cause: "35% of the VM's memory is remote", object: ld-sql-014, layer: vm, step: contention, flow: "vm-cpu-slow, step 2.3", kind: main, expert: confirmed,
+        - { id: m1-remote, effect: symptom, cause: "35% of the VM's memory is remote", object: ld-sql-014, layer: vm, step: contention, flow: "vm-cpu-slow, step 3.3", kind: main, expert: confirmed,
             evidence: ["esxtop N%L 65%: 35% remote", "CPU Ready below 1%", "The Guest OS sees one NUMA node"] }
         - { id: m1-storage, effect: symptom, cause: "Storage is the next suspect", object: ld-sql-014, layer: storage, step: contention, flow: "vm-slow, step 3.3", kind: main, expert: ruled_out,
             evidence: ["Disk latency 3 ms", "The guest sees one node, but the host splits the VM: NUMA explains the variation"] }
-        - { id: m1-layout, effect: m1-remote, cause: "The virtual NUMA layout was built at power-on, on a 32-core node: one node of 24 vCPUs", object: ld-sql-014, layer: vm, step: configuration, flow: "vm-cpu-slow, step 2.3", kind: main, expert: confirmed,
+        - { id: m1-layout, effect: m1-remote, cause: "The virtual NUMA layout was built at power-on, on a 32-core node: one node of 24 vCPUs", object: ld-sql-014, layer: vm, step: configuration, flow: "vm-cpu-slow, step 3.3", kind: main, expert: confirmed,
             evidence: ["Powered on 21 days ago on ld-esx-005 (Gen-2024)", "vMotion does not rebuild the layout of a running VM"] }
         - { id: m1-move, effect: m1-layout, cause: "DRS moved the VM to a Gen-2019 host with 20 cores per node", object: ld-esx-077, layer: host, step: log, flow: "vm-slow, step 4.2", kind: main, expert: confirmed,
             evidence: ["DRS migration 12 days ago", "24 vCPUs do not fit a 20-core node"] }
@@ -571,15 +571,15 @@ scenario_stories:
         - { at: "now - 12 hours", object: va-fs-002, kind: metric, text: "Other Wait above 10%" }
         - { at: "now - 12 hours", object: va-jmp-001, kind: metric, text: "Other Wait above 10% while idle" }
       chain:
-        - { id: m2-busy, effect: symptom, cause: "va-fs-002 really waits: busy, and its vCPUs are blocked 14% of the time", object: va-fs-002, layer: vm, step: contention, flow: "vm-cpu-slow, step 3.1", kind: main, expert: confirmed,
+        - { id: m2-busy, effect: symptom, cause: "va-fs-002 really waits: busy, and its vCPUs are blocked 14% of the time", object: va-fs-002, layer: vm, step: contention, flow: "vm-cpu-slow, step 4.1", kind: main, expert: confirmed,
             evidence: ["Net Run 45%, Idle 38%, Other Wait 14%", "Users report slow file copies"] }
         - { id: m2-storage, effect: m2-busy, cause: "Storage is slow for both VMs", object: va-fs-002, layer: storage, step: contention, flow: "vm-storage-slow, step 1.1", kind: main, expert: ruled_out,
             evidence: ["Disk latency 4 ms", "The storage team reports the array healthy", "Other Wait is not IO wait"] }
-        - { id: m2-snap, effect: m2-busy, cause: "The snapshot the backup left on Sunday", object: va-fs-002, layer: event, step: log, flow: "vm-cpu-slow, step 3.2", kind: main, expert: confirmed,
+        - { id: m2-snap, effect: m2-busy, cause: "The snapshot the backup left on Sunday", object: va-fs-002, layer: event, step: log, flow: "vm-cpu-slow, step 4.2", kind: main, expert: confirmed,
             evidence: ["Snapshot created 45 hours ago by svc-backup, still present", "A snapshot is a known cause of Other Wait"] }
-        - { id: m2-idle, effect: symptom, cause: "va-jmp-001 does not wait: Idle and Other Wait add up to about 100%", object: va-jmp-001, layer: vm, step: consumption, flow: "vm-cpu-slow, step 3.1", kind: main, expert: confirmed,
+        - { id: m2-idle, effect: symptom, cause: "va-jmp-001 does not wait: Idle and Other Wait add up to about 100%", object: va-jmp-001, layer: vm, step: consumption, flow: "vm-cpu-slow, step 4.1", kind: main, expert: confirmed,
             evidence: ["Net Run 1%, Idle 84%, Other Wait 15%"] }
-        - { id: m2-build, effect: m2-idle, cause: "A known accounting issue of ESXi 8.0 U3 counts idle time as Other Wait", object: va-jmp-001, layer: host, step: known_bug, flow: "vm-cpu-slow, step 3.1.1", kind: main, expert: confirmed,
+        - { id: m2-build, effect: m2-idle, cause: "A known accounting issue of ESXi 8.0 U3 counts idle time as Other Wait", object: va-jmp-001, layer: host, step: known_bug, flow: "vm-cpu-slow, step 4.1.1", kind: main, expert: confirmed,
             evidence: ["va-jmp-001 runs on VA-B-01, two versions behind (8.0 U3)", "The VMs on current builds do not show it"] }
       layers:
         guest_os: { verdict: not_read, values: "Not needed: the counters separate the two VMs" }
