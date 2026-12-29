@@ -408,7 +408,7 @@ scenario_stories:
             evidence: ["Ready 1.5%", "Core utilization 55%, thread utilization 35%", "A ninth host would not lower Co-stop"] }
         - { id: t1-vcpu, effect: symptom, cause: "The VM is short of vCPUs: add 8 vCPUs", object: sg-gl-db-01, layer: vm, step: consumption, flow: "vm-cpu-slow, step 1.1", kind: main, expert: ruled_out,
             evidence: ["Run 50% per vCPU", "Guest run queue 2 across 24 vCPUs", "More vCPUs would raise Co-stop"] }
-        - { id: t1-snap, effect: t1-disk, cause: "A snapshot chain doubles the reads", object: SG-DS-21, layer: storage, step: consumption, flow: "vm-storage-slow, step 2.4", kind: main, expert: confirmed,
+        - { id: t1-snap, effect: t1-disk, cause: "A snapshot chain doubles the reads", object: SG-DS-21, layer: storage, step: consumption, flow: "vm-storage-slow, step 3.4", kind: main, expert: confirmed,
             evidence: ["Datastore read IOPS of the VM are 1.8 times its virtual disk read IOPS, with the same throughput", "Device latency 6 ms: the array is not the cause"] }
         - { id: t1-backup, effect: t1-snap, cause: "The backup job took a snapshot before patching and never removed it", object: sg-gl-db-01, layer: event, step: log, flow: "vm-slow, step 4.2", kind: main, expert: confirmed,
             evidence: ["Snapshot created 33 hours ago by svc-backup, inside change window CHG0042117", "No consolidation event since", "The snapshot also explains the Co-stop, Other Wait and System time"] }
