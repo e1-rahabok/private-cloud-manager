@@ -575,7 +575,7 @@ scenario_stories:
             evidence: ["Net Run 45%, Idle 38%, Other Wait 14%", "Users report slow file copies"] }
         - { id: m2-storage, effect: m2-busy, cause: "Storage is slow for both VMs", object: va-fs-002, layer: storage, step: contention, flow: "vm-storage-slow, step 1.1", kind: main, expert: ruled_out,
             evidence: ["Disk latency 4 ms", "The storage team reports the array healthy", "Other Wait is not IO wait"] }
-        - { id: m2-snap, effect: m2-busy, cause: "The snapshot the backup left on Sunday", object: va-fs-002, layer: event, step: log, flow: "vm-cpu-slow, step 3.3", kind: main, expert: confirmed,
+        - { id: m2-snap, effect: m2-busy, cause: "The snapshot the backup left on Sunday", object: va-fs-002, layer: event, step: log, flow: "vm-cpu-slow, step 3.2", kind: main, expert: confirmed,
             evidence: ["Snapshot created 45 hours ago by svc-backup, still present", "A snapshot is a known cause of Other Wait"] }
         - { id: m2-idle, effect: symptom, cause: "va-jmp-001 does not wait: Idle and Other Wait add up to about 100%", object: va-jmp-001, layer: vm, step: consumption, flow: "vm-cpu-slow, step 3.1", kind: main, expert: confirmed,
             evidence: ["Net Run 1%, Idle 84%, Other Wait 15%"] }
