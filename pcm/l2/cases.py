@@ -84,16 +84,16 @@ def _generic_chain(E, vm: dict, now: datetime, act: dict) -> list:
               "expert": "confirmed" if g["guest_os_performance"] < 75 else "ruled_out",
               "evidence": [f"Run queue {g['run_queue_per_vcpu']} per vCPU", f"Paging {g['paging_per_s']} per second"]},
              {"id": "g-vm", "effect": "symptom", "cause": "The VM waits for the platform", "object": vm["id"], "layer": "vm",
-              "step": "contention", "flow": "vm-slow, step 2.2", "kind": "main",
+              "step": "contention", "flow": "vm-slow, step 3.1", "kind": "main",
               "expert": "confirmed" if score < 75 else "ruled_out",
               "evidence": [f"CPU Ready {v['cpu_ready_percent']}%, Co-stop {v['co_stop_percent']}%", f"Disk latency {v['disk_latency_ms']} ms",
                            f"VM Performance {round(score)}"]},
              {"id": "g-config", "effect": "symptom", "cause": "A limit, a reservation or an old version on the VM", "object": vm["id"],
-              "layer": "vm", "step": "configuration", "flow": "vm-slow, steps 3.1 and 3.5", "kind": "main", "expert": "ruled_out",
+              "layer": "vm", "step": "configuration", "flow": "vm-slow, steps 4.1 and 5.1", "kind": "main", "expert": "ruled_out",
               "evidence": ["No limit, normal shares", f"VMware Tools {vm['tools_version']}"]}]
     if g["guest_os_performance"] >= 75 and score >= 75:
         links.append({"id": "g-outside", "effect": "symptom", "cause": "Nothing in vSphere explains it: the application or a dependency",
-                      "object": vm["id"], "layer": "vm", "step": "log", "flow": "vm-slow, step 4.3", "kind": "main", "expert": "confirmed",
+                      "object": vm["id"], "layer": "vm", "step": "log", "flow": "vm-slow, step 6.3", "kind": "main", "expert": "confirmed",
                       "evidence": ["No contention, normal queues, clean configuration, no known bug, no event in the window"]})
     return links
 
