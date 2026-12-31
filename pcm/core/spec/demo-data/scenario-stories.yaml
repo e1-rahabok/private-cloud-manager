@@ -483,7 +483,7 @@ scenario_stories:
             evidence: ["rp-web usage 199.6 to 200.0 GHz, every sample", "rp-batch varies between 143 and 164 GHz: nothing holds it", "A pool limit applies across the cluster"] }
         - { id: t2-batch, effect: t2-ready, cause: "The batch jobs take CPU from the web VMs", object: rp-batch, layer: cluster, step: consumption, flow: "vm-insufficient-resources-in-drs-cluster", kind: main, expert: ruled_out,
             evidence: ["A limit on rp-batch would hold rp-batch, not starve its sibling", "rp-batch is not at any limit"] }
-        - { id: t2-change, effect: t2-pool, cause: "Change CHG-4471 put the 200 GHz limit on rp-web instead of rp-batch", object: rp-web, layer: change, step: log, flow: "resource-pool-slow, step 3.9", kind: main, expert: confirmed,
+        - { id: t2-change, effect: t2-pool, cause: "Change CHG-4471 put the 200 GHz limit on rp-web instead of rp-batch", object: rp-web, layer: change, step: log, flow: "resource-pool-slow, step 5.1", kind: main, expert: confirmed,
             evidence: ["Limit set on rp-web 30 hours ago by svc-change-tk through the vCenter API", "The change record names the batch pool", "The change is explained by its window, and still wrong"] }
       layers:
         guest_os: { verdict: not_read, values: "Not needed: the wait is outside the Guest OS on 30 VMs at once" }
@@ -533,7 +533,7 @@ scenario_stories:
             evidence: ["Powered on 21 days ago on ld-esx-005 (Gen-2024)", "vMotion does not rebuild the layout of a running VM"] }
         - { id: m1-move, effect: m1-layout, cause: "DRS moved the VM to a Gen-2019 host with 20 cores per node", object: ld-esx-077, layer: host, step: log, flow: "vm-slow, step 4.2", kind: main, expert: confirmed,
             evidence: ["DRS migration 12 days ago", "24 vCPUs do not fit a 20-core node"] }
-        - { id: m1-refresh, effect: m1-move, cause: "LD-G-01 mixes two host generations while the refresh runs", object: LD-G-01, layer: cluster, step: configuration, flow: "cluster-slow, step 3.6", kind: main, expert: confirmed,
+        - { id: m1-refresh, effect: m1-move, cause: "LD-G-01 mixes two host generations while the refresh runs", object: LD-G-01, layer: cluster, step: configuration, flow: "cluster-slow, step 5.5", kind: main, expert: confirmed,
             evidence: ["Refresh started 36 days ago", "8 other large VMs show the same pattern (Who else)"] }
       layers:
         guest_os: { verdict: clear, values: "Windows sees one NUMA node; no run queue" }

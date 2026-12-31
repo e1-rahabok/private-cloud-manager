@@ -438,7 +438,7 @@ The question: **why is it down or slow?** Troubleshooting is bottom up, deep and
 
 - **What:** for any symptom in the case, "Who else?" runs the same test across the estate: other VMs on the same cluster, datastore, host model, ESXi build or change.
 - **Why:**
-  - Agent E2's `cluster-slow` flow, step 3.1: when many VMs are slow, find what they share, such as a host, a datastore or a resource pool, before you open another flow.
+  - Agent E2's `cluster-slow` flow, step 4.1: when many VMs are slow, find what they share, such as a host, a datastore or a resource pool, before you open another flow.
   - This is where Troubleshoot uses Monitor's data. One complaint can reveal a pattern that becomes a monitoring finding on its own.
 
 ### 5.9 Closing a case
