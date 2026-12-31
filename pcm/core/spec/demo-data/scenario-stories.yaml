@@ -412,7 +412,7 @@ scenario_stories:
             evidence: ["Datastore read IOPS of the VM are 1.8 times its virtual disk read IOPS, with the same throughput", "Device latency 6 ms: the array is not the cause"] }
         - { id: t1-backup, effect: t1-snap, cause: "The backup job took a snapshot before patching and never removed it", object: sg-gl-db-01, layer: event, step: log, flow: "vm-slow, step 6.1", kind: main, expert: confirmed,
             evidence: ["Snapshot created 33 hours ago by svc-backup, inside change window CHG0042117", "No consolidation event since", "The snapshot also explains the Co-stop, Other Wait and System time"] }
-        - { id: t1-numa, effect: t1-cpu, cause: "24 vCPUs on a 20-core NUMA node: the VM spans two nodes", object: sg-esx-031, layer: host, step: configuration, flow: "vm-cpu-slow, step 3.3", kind: contributing, expert: confirmed,
+        - { id: t1-numa, effect: t1-cpu, cause: "24 vCPUs on a 20-core NUMA node: the VM spans two nodes", object: sg-esx-031, layer: host, step: configuration, flow: "vm-slow, step 5.3", kind: contributing, expert: confirmed,
             evidence: ["NUMA home nodes 0,1; 70% of memory local", "sg-esx-031 is a previous-generation host: 2 x 20 cores", "Resized from 16 to 24 vCPUs 40 days ago"] }
         - { id: t1-net, effect: symptom, cause: "Receive drops on sg-gl-app-03 point to the physical network", object: sg-gl-app-03, layer: network, step: contention, flow: "vm-network-slow, step 1.1", kind: main, expert: ruled_out,
             evidence: ["0.5% on one application VM; the other five show 0", "The database VM has no drops", "A separate, low-priority check for that VM"] }
@@ -525,11 +525,11 @@ scenario_stories:
         - { at: "now - 12 days", object: ld-sql-014, kind: event, text: "DRS moved it to ld-esx-077 (Gen-2019, 20 cores per node)", explained_by: drs }
         - { at: "now - 6 days", object: ld-sql-014, kind: metric, text: "Remote memory above 12%; query times start to vary day to day" }
       chain:
-        - { id: m1-remote, effect: symptom, cause: "35% of the VM's memory is remote", object: ld-sql-014, layer: vm, step: contention, flow: "vm-cpu-slow, step 3.3", kind: main, expert: confirmed,
+        - { id: m1-remote, effect: symptom, cause: "35% of the VM's memory is remote", object: ld-sql-014, layer: vm, step: contention, flow: "vm-slow, step 5.3", kind: main, expert: confirmed,
             evidence: ["esxtop N%L 65%: 35% remote", "CPU Ready below 1%", "The Guest OS sees one NUMA node"] }
         - { id: m1-storage, effect: symptom, cause: "Storage is the next suspect", object: ld-sql-014, layer: storage, step: contention, flow: "vm-slow, step 4.3", kind: main, expert: ruled_out,
             evidence: ["Disk latency 3 ms", "The guest sees one node, but the host splits the VM: NUMA explains the variation"] }
-        - { id: m1-layout, effect: m1-remote, cause: "The virtual NUMA layout was built at power-on, on a 32-core node: one node of 24 vCPUs", object: ld-sql-014, layer: vm, step: configuration, flow: "vm-cpu-slow, step 3.3", kind: main, expert: confirmed,
+        - { id: m1-layout, effect: m1-remote, cause: "The virtual NUMA layout was built at power-on, on a 32-core node: one node of 24 vCPUs", object: ld-sql-014, layer: vm, step: configuration, flow: "vm-slow, step 5.3.2", kind: main, expert: confirmed,
             evidence: ["Powered on 21 days ago on ld-esx-005 (Gen-2024)", "vMotion does not rebuild the layout of a running VM"] }
         - { id: m1-move, effect: m1-layout, cause: "DRS moved the VM to a Gen-2019 host with 20 cores per node", object: ld-esx-077, layer: host, step: log, flow: "vm-slow, step 6.1", kind: main, expert: confirmed,
             evidence: ["DRS migration 12 days ago", "24 vCPUs do not fit a 20-core node"] }
